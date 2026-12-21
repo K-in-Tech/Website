@@ -45,7 +45,13 @@ export default function NotesSection({
         const data =
           await res.json();
 
-        const note = data.find(
+        const list: Note[] = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.notes)
+            ? data.notes
+            : [];
+
+        const note = list.find(
           (n: Note) =>
             n.problemSlug === slug
         );

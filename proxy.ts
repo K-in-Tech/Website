@@ -1,42 +1,80 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { auth } from "@/lib/auth";
 
-const isPublicRoute = createRouteMatcher([
+const publicRoutes = [
   "/",
-  "/sign-in(.*)",
-  "/sign-up(.*)",
+  "/sign-in",
+  "/sign-up",
 
-  // pages
-  "/blogs(.*)",
-  "/leaderboard(.*)",
+  // marketing / content pages
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/blogs",
+  "/projects",
+  "/roadmaps",
+  "/coding",
+  "/tools",
+  "/leaderboard",
+  "/u",
+  "/jobs",
+  "/experiences",
 
-  // APIs
-  "/api/blogs(.*)",
-  "/api/leaderboard(.*)",
-]);
+  // read-only / public APIs
+  "/api/auth",
+  "/api/register",
+  "/api/blogs",
+  "/api/leaderboard",
+  "/api/projects",
+  "/api/home-stats",
+  "/api/subscribe",
+  "/api/jobs",
+  "/api/experiences",
+];
 
-export default clerkMiddleware(async (auth, req) => {
-  const { userId } = await auth();
+const protectedRoutes = [
+  "/dashboard",
+  "/bookmarks",
+  "/projects/new",
+  "/blogs/new",
+  "/blogs/edit",
+  "/jobs/new",
+  "/experiences/new",
+];
 
-  // allow public routes
-  if (isPublicRoute(req)) {
+function matchesPrefix(pathname: string, prefixes: string[]) {
+  return prefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+export default async function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
+  const isProtectedPage = matchesPrefix(pathname, protectedRoutes);
+  const isPublicRoute = matchesPrefix(pathname, publicRoutes);
+
+  if (isPublicRoute && !isProtectedPage) {
     return NextResponse.next();
   }
 
-  // protect private routes
-  if (!userId) {
-    const signInUrl = new URL("/sign-in", req.url);
+  const session = await auth();
 
-    signInUrl.searchParams.set(
-      "redirect_url",
-      req.url
-    );
+  if (!session?.user) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const signInUrl = new URL("/sign-in", req.url);
+    signInUrl.searchParams.set("redirect_url", req.url);
 
     return NextResponse.redirect(signInUrl);
   }
 
   return NextResponse.next();
-});
+}
 
 export const config = {
   matcher: [

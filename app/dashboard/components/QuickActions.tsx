@@ -9,6 +9,8 @@ import {
   BookMarked,
   Trophy,
   ArrowRight,
+  MessageSquareQuote,
+  Briefcase,
 } from "lucide-react";
 
 const actions = [
@@ -35,6 +37,22 @@ const actions = [
     icon: FolderGit2,
     color: "from-green-500/20 to-emerald-500/20",
     border: "border-green-500/20",
+  },
+  {
+    title: "Share Experience",
+    description: "Help others ace interviews",
+    href: "/experiences/new",
+    icon: MessageSquareQuote,
+    color: "from-amber-500/20 to-orange-500/20",
+    border: "border-amber-500/20",
+  },
+  {
+    title: "Post a Job",
+    description: "Share an opening or referral",
+    href: "/jobs/new",
+    icon: Briefcase,
+    color: "from-cyan-500/20 to-blue-500/20",
+    border: "border-cyan-500/20",
   },
   {
     title: "Bookmarks",

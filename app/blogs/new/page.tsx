@@ -4,6 +4,26 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import TiptapEditor from "@/components/TiptapEditor";
 
+const CATEGORY_OPTIONS = [
+  "tech",
+  "dsa",
+  "system-design",
+  "javascript",
+  "react",
+  "nextjs",
+  "ai",
+  "career",
+];
+
+const JSON_PLACEHOLDER = `{
+  "title": "Mastering Binary Search Trees",
+  "excerpt": "Brief summary of your blog...",
+  "category": "dsa",
+  "imageUrl": "https://...",
+  "content": "The full write-up goes here...",
+  "tags": ["react", "nextjs", "dsa"]
+}`;
+
 export default function NewBlogPage() {
   const router = useRouter();
 
@@ -18,6 +38,54 @@ export default function NewBlogPage() {
 
   const [loading, setLoading] =
     useState(false);
+
+  const [inputMode, setInputMode] = useState<"form" | "json">("form");
+  const [jsonText, setJsonText] = useState("");
+  const [jsonError, setJsonError] = useState("");
+
+  function applyJson() {
+    setJsonError("");
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(jsonText);
+    } catch {
+      setJsonError(
+        "That's not valid JSON — check for missing quotes, commas or brackets."
+      );
+      return;
+    }
+
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      setJsonError("JSON must be an object with blog fields, e.g. { \"title\": ... }.");
+      return;
+    }
+
+    const data = parsed as Record<string, unknown>;
+
+    if (typeof data.title === "string") setTitle(data.title);
+    if (typeof data.excerpt === "string") setExcerpt(data.excerpt);
+    if (typeof data.content === "string") setContent(data.content);
+    if (typeof data.imageUrl === "string") setImageUrl(data.imageUrl);
+
+    if (
+      typeof data.category === "string" &&
+      CATEGORY_OPTIONS.includes(data.category)
+    ) {
+      setCategory(data.category);
+    }
+
+    if (Array.isArray(data.tags)) {
+      setTags(
+        data.tags.filter((tag): tag is string => typeof tag === "string").join(",")
+      );
+    } else if (typeof data.tags === "string") {
+      setTags(data.tags);
+    }
+
+    setInputMode("form");
+  }
 
   const slug = useMemo(() => {
     return title
@@ -108,6 +176,65 @@ export default function NewBlogPage() {
           {/* LEFT */}
 
           <div className="space-y-6">
+
+            {/* FORM / JSON TOGGLE */}
+            <div className="inline-flex rounded-2xl border border-white/10 bg-white/5 p-1">
+              <button
+                type="button"
+                onClick={() => setInputMode("form")}
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition ${
+                  inputMode === "form"
+                    ? "bg-white/10 text-white"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                Form
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setInputMode("json")}
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition ${
+                  inputMode === "json"
+                    ? "bg-white/10 text-white"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                Paste JSON
+              </button>
+            </div>
+
+            {inputMode === "json" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-gray-400 block mb-2">
+                    Paste a blog as JSON
+                  </label>
+
+                  <textarea
+                    value={jsonText}
+                    onChange={(e) => setJsonText(e.target.value)}
+                    placeholder={JSON_PLACEHOLDER}
+                    className="w-full h-72 p-4 rounded-2xl bg-white/5 border border-white/10 outline-none font-mono text-sm"
+                  />
+                </div>
+
+                {jsonError && (
+                  <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                    {jsonError}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={applyJson}
+                  className="w-full py-4 rounded-2xl bg-white/10 hover:bg-white/20 transition font-bold text-lg text-white"
+                >
+                  Load into Form
+                </button>
+              </div>
+            ) : (
+              <>
 
             {/* TITLE */}
 
@@ -302,6 +429,9 @@ export default function NewBlogPage() {
                 ? "Publishing..."
                 : "Publish Blog"}
             </button>
+
+              </>
+            )}
 
           </div>
 

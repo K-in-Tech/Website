@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import ErrorState from "@/components/ui/error-state";
 
 type Blog = {
   id: string;
   title: string;
   excerpt?: string;
+  content?: string;
   slug: string;
   category: string;
   imageUrl?: string;
@@ -26,6 +28,9 @@ const categories: string[] = [
   "Next.js",
   "AI",
   "System Design",
+  "Backend",
+  "DevOps",
+  "Career",
 ];
 
 export default function BlogsPage() {
@@ -49,7 +54,7 @@ export default function BlogsPage() {
   async function fetchBlogs() {
     try {
       const res = await fetch(
-        "/api/blogs",
+        "/api/blogs?limit=500",
         {
           cache: "no-store",
         }
@@ -114,10 +119,12 @@ export default function BlogsPage() {
   ) {
     if (!text) return 1;
 
+    const plainText = text.replace(/<[^>]*>/g, " ");
+
     return Math.max(
       1,
       Math.ceil(
-        text.split(" ").length /
+        plainText.split(/\s+/).filter(Boolean).length /
           200
       )
     );
@@ -154,9 +161,10 @@ export default function BlogsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center text-red-500">
-        {error}
-      </div>
+      <ErrorState
+        message={error}
+        onRetry={() => window.location.reload()}
+      />
     );
   }
 
@@ -354,7 +362,7 @@ export default function BlogsPage() {
                     <span>
                       ⏱{" "}
                       {getReadingTime(
-                        blog.excerpt
+                        blog.content || blog.excerpt
                       )}{" "}
                       min
                     </span>

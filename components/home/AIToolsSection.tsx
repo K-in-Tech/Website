@@ -1,52 +1,79 @@
+import Link from "next/link";
+import { FileSearch, FileEdit, Map, Sparkles } from "lucide-react";
+import Container from "@/components/layout/container";
+import SectionHeading from "@/components/home/section-heading";
+
+const tools = [
+  {
+    icon: FileSearch,
+    title: "AI Resume Analyzer",
+    description:
+      "Upload your resume and get instant feedback to improve job chances.",
+    href: "/tools/resume-analyzer",
+  },
+  {
+    icon: FileEdit,
+    title: "AI Resume Builder",
+    description:
+      "Generate a polished, ATS-friendly resume in minutes with AI help.",
+    href: "/tools/resume-builder",
+  },
+  {
+    icon: Map,
+    title: "AI Roadmap Generator",
+    description:
+      "Generate a personalized learning path based on your skill level.",
+    href: "/tools/roadmap-generator",
+  },
+];
+
 export default function AIToolsSection() {
   return (
-    <section className="py-20 px-6">
+    <section className="py-20">
+      <Container>
+        <SectionHeading
+          eyebrow="Powered by AI"
+          title="AI Tools for Developers"
+          description="Supercharge your learning with AI-powered tools built for coding and careers."
+        />
 
-      <div className="max-w-6xl mx-auto text-center mb-12">
-        <h2 className="text-4xl font-bold">
-          AI Tools for Developers
-        </h2>
-        <p className="text-gray-400 mt-4">
-          Supercharge your learning with AI-powered tools built for coding and careers.
-        </p>
-      </div>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {tools.map((tool) => (
+            <Link
+              key={tool.title}
+              href={tool.href}
+              className="card-surface card-surface-hover group p-6"
+            >
+              <div className="inline-flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 ring-1 ring-white/10">
+                <tool.icon className="size-5 text-indigo-300" />
+              </div>
+              <h3 className="mt-4 text-base font-semibold transition group-hover:text-indigo-300">
+                {tool.title}
+              </h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {tool.description}
+              </p>
+            </Link>
+          ))}
 
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-
-        {/* Tool 1 */}
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition">
-          <h3 className="text-xl font-semibold">AI Resume Analyzer</h3>
-          <p className="text-gray-400 mt-2">
-            Upload your resume and get instant feedback to improve job chances.
-          </p>
+          <div className="card-surface flex flex-col justify-between border-dashed p-6 opacity-70">
+            <div>
+              <div className="inline-flex size-10 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10">
+                <Sparkles className="size-5 text-zinc-400" />
+              </div>
+              <h3 className="mt-4 text-base font-semibold">
+                More AI tools
+              </h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                AI code explainer and interview coach are in the works.
+              </p>
+            </div>
+            <span className="mt-4 inline-flex w-fit rounded-full bg-white/5 px-2.5 py-1 text-xs font-medium text-zinc-400">
+              Coming soon
+            </span>
+          </div>
         </div>
-
-        {/* Tool 2 */}
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition">
-          <h3 className="text-xl font-semibold">AI Roadmap Generator</h3>
-          <p className="text-gray-400 mt-2">
-            Generate personalized learning paths based on your skill level.
-          </p>
-        </div>
-
-        {/* Tool 3 */}
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition">
-          <h3 className="text-xl font-semibold">AI Code Explainer</h3>
-          <p className="text-gray-400 mt-2">
-            Understand complex code in simple language with AI explanations.
-          </p>
-        </div>
-
-        {/* Tool 4 */}
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition">
-          <h3 className="text-xl font-semibold">AI Interview Coach</h3>
-          <p className="text-gray-400 mt-2">
-            Practice interview questions and get AI feedback instantly.
-          </p>
-        </div>
-
-      </div>
-
+      </Container>
     </section>
   );
 }

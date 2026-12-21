@@ -56,11 +56,11 @@ export default function ResumeAnalyzerPage() {
       <section className="px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl font-bold text-center mb-12">
-            What You'll Get
+            What You&apos;ll Get
           </h2>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-blue-500/30 hover:bg-white/[0.05]">
               <h3 className="font-semibold text-lg mb-3">
                 ATS Analysis
               </h3>
@@ -70,7 +70,7 @@ export default function ResumeAnalyzerPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-blue-500/30 hover:bg-white/[0.05]">
               <h3 className="font-semibold text-lg mb-3">
                 Skill Gap Analysis
               </h3>
@@ -80,7 +80,7 @@ export default function ResumeAnalyzerPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-blue-500/30 hover:bg-white/[0.05]">
               <h3 className="font-semibold text-lg mb-3">
                 Project Suggestions
               </h3>
@@ -90,7 +90,7 @@ export default function ResumeAnalyzerPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-blue-500/30 hover:bg-white/[0.05]">
               <h3 className="font-semibold text-lg mb-3">
                 Career Roadmaps
               </h3>

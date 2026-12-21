@@ -17,17 +17,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "img.clerk.com",
-      },
-
-      // Clerk sometimes serves images from these domains too
-      {
-        protocol: "https",
-        hostname: "*.clerk.accounts.dev",
-      },
-      {
-        protocol: "https",
-        hostname: "*.clerk.dev",
+        hostname: "lh3.googleusercontent.com",
       },
 
       // GitHub avatars

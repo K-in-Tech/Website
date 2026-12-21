@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 
 // ========================================
 // GET ALL PROJECTS
@@ -17,7 +17,7 @@ export async function GET() {
           select: {
             id: true,
             name: true,
-            imageUrl: true,
+            image: true,
             xp: true,
           },
         },
@@ -48,7 +48,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await auth();
+    const session = await auth();
+    const userId = session?.user?.id;
 
     if (!userId) {
       return NextResponse.json(
@@ -56,8 +57,6 @@ export async function POST(req: Request) {
         { status: 401 }
       );
     }
-
-    const clerkUser = await currentUser();
 
     const body = await req.json();
 
@@ -89,26 +88,17 @@ export async function POST(req: Request) {
     // FIND OR CREATE USER
     // ====================================
 
-    let user = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: {
-        clerkId: userId,
+        id: userId,
       },
     });
 
     if (!user) {
-      user = await prisma.user.create({
-        data: {
-          clerkId: userId,
-          name:
-            clerkUser?.fullName ||
-            clerkUser?.username ||
-            "Developer",
-          email:
-            clerkUser?.emailAddresses?.[0]?.emailAddress || null,
-          imageUrl: clerkUser?.imageUrl || null,
-          xp: 0,
-        },
-      });
+      return NextResponse.json(
+        { success: false, error: "User not found" },
+        { status: 404 }
+      );
     }
 
     // ====================================
@@ -132,7 +122,7 @@ export async function POST(req: Request) {
           select: {
             id: true,
             name: true,
-            imageUrl: true,
+            image: true,
             xp: true,
           },
         },

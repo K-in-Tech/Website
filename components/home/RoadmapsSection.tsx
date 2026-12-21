@@ -1,68 +1,71 @@
+import Link from "next/link";
+import { ArrowRight, Clock, Signal } from "lucide-react";
+import { roadmaps } from "@/data/roadmaps";
+import Container from "@/components/layout/container";
+import SectionHeading from "@/components/home/section-heading";
+
+const accents = [
+  "from-blue-500 to-cyan-400",
+  "from-emerald-500 to-teal-400",
+  "from-purple-500 to-fuchsia-400",
+  "from-pink-500 to-rose-400",
+];
+
 export default function RoadmapsSection() {
+  const featured = roadmaps.slice(0, 4);
+
   return (
-    <section className="py-20 px-6">
+    <section className="py-20">
+      <Container>
+        <SectionHeading
+          eyebrow="Guided paths"
+          title="Learning Roadmaps"
+          description="Step-by-step paths to become a job-ready developer."
+        />
 
-      <div className="max-w-6xl mx-auto text-center mb-12">
-        <h2 className="text-4xl font-bold">
-          Learning Roadmaps
-        </h2>
-        <p className="text-gray-400 mt-4">
-          Step-by-step paths to become a job-ready developer.
-        </p>
-      </div>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {featured.map((roadmap, i) => (
+            <Link
+              key={roadmap.slug}
+              href={`/roadmaps/${roadmap.slug}`}
+              className="card-surface card-surface-hover group relative overflow-hidden p-6"
+            >
+              <div
+                className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${accents[i % accents.length]}`}
+              />
 
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+              <h3 className="text-lg font-semibold transition group-hover:text-indigo-300">
+                {roadmap.title}
+              </h3>
 
-        {/* Frontend */}
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition">
-          <h3 className="text-xl font-semibold">Frontend Developer</h3>
-          <p className="text-gray-400 mt-2">
-            HTML → CSS → JavaScript → React → Next.js → Projects
-          </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {roadmap.description}
+              </p>
 
-          <div className="mt-4 h-2 bg-white/10 rounded-full">
-            <div className="h-2 w-2/3 bg-blue-500 rounded-full"></div>
-          </div>
+              <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <Signal className="size-3.5" />
+                  {roadmap.difficulty}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="size-3.5" />
+                  {roadmap.duration}
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
 
-        {/* Backend */}
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition">
-          <h3 className="text-xl font-semibold">Backend Developer</h3>
-          <p className="text-gray-400 mt-2">
-            Node.js → Express → Databases → APIs → Authentication
-          </p>
-
-          <div className="mt-4 h-2 bg-white/10 rounded-full">
-            <div className="h-2 w-1/2 bg-green-500 rounded-full"></div>
-          </div>
+        <div className="mt-10 text-center">
+          <Link
+            href="/roadmaps"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-6 py-3 font-medium transition hover:bg-white/5"
+          >
+            See All Roadmaps
+            <ArrowRight className="size-4" />
+          </Link>
         </div>
-
-        {/* Full Stack */}
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition">
-          <h3 className="text-xl font-semibold">Full Stack Developer</h3>
-          <p className="text-gray-400 mt-2">
-            Frontend + Backend + Projects + Deployment + System Design
-          </p>
-
-          <div className="mt-4 h-2 bg-white/10 rounded-full">
-            <div className="h-2 w-3/4 bg-purple-500 rounded-full"></div>
-          </div>
-        </div>
-
-        {/* AI Engineer */}
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition">
-          <h3 className="text-xl font-semibold">AI Engineer</h3>
-          <p className="text-gray-400 mt-2">
-            Python → ML Basics → AI APIs → Projects → LLM Apps
-          </p>
-
-          <div className="mt-4 h-2 bg-white/10 rounded-full">
-            <div className="h-2 w-1/3 bg-pink-500 rounded-full"></div>
-          </div>
-        </div>
-
-      </div>
-
+      </Container>
     </section>
   );
 }

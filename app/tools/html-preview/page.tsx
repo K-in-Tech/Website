@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Globe } from "lucide-react";
+import ToolShell from "../components/ToolShell";
 
 const starterHtml = `<!DOCTYPE html>
 <html>
@@ -15,192 +17,148 @@ const starterHtml = `<!DOCTYPE html>
 
 export default function HtmlPreviewPage() {
   const [html, setHtml] = useState(starterHtml);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const copyHtml = async () => {
-    await navigator.clipboard.writeText(html);
+    try {
+      await navigator.clipboard.writeText(html);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setError("Could not copy to the clipboard.");
+    }
   };
 
   const downloadHtml = () => {
-    const blob = new Blob([html], {
-      type: "text/html",
-    });
+    try {
+      setError("");
+      const blob = new Blob([html], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
 
-    const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
 
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "index.html";
-    a.click();
-
-    URL.revokeObjectURL(url);
+      URL.revokeObjectURL(url);
+    } catch {
+      setError("Could not download the file.");
+    }
   };
 
   const openFullscreen = () => {
-    const win = window.open();
+    try {
+      setError("");
+      const blob = new Blob([html], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, "_blank", "noopener,noreferrer");
 
-    if (!win) return;
+      if (!win) {
+        setError("Your browser blocked the popup — allow popups for this site to preview fullscreen.");
+        URL.revokeObjectURL(url);
+        return;
+      }
 
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
+      // Release the object URL once the new tab has had a chance to load it.
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch {
+      setError("Could not open the fullscreen preview.");
+    }
   };
 
   return (
-    <main className="min-h-screen bg-black text-white px-6 py-12">
+    <ToolShell
+      icon={Globe}
+      title="HTML Preview"
+      category="Frontend"
+      description="Write HTML and instantly see the rendered output, safely sandboxed in an isolated frame."
+    >
+      {/* Actions */}
+      <div className="flex flex-wrap gap-3 mb-6">
+        <button
+          onClick={copyHtml}
+          className="px-5 py-3 rounded-xl bg-blue-500 hover:bg-blue-600 transition"
+        >
+          {copied ? "Copied!" : "Copy HTML"}
+        </button>
 
-      {/* Background */}
-      <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-0 left-0 h-[500px] w-[500px] bg-blue-500/10 blur-[140px]" />
-        <div className="absolute bottom-0 right-0 h-[500px] w-[500px] bg-purple-500/10 blur-[140px]" />
+        <button
+          onClick={downloadHtml}
+          className="px-5 py-3 rounded-xl bg-green-500 text-black font-semibold hover:bg-green-400 transition"
+        >
+          Download HTML
+        </button>
+
+        <button
+          onClick={openFullscreen}
+          className="px-5 py-3 rounded-xl border border-white/10 hover:bg-white/5 transition"
+        >
+          Fullscreen Preview
+        </button>
       </div>
 
-      <div className="max-w-7xl mx-auto">
+      {error && (
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-red-400 mb-6">
+          {error}
+        </div>
+      )}
 
-        {/* Header */}
-        <div className="text-center mb-12">
-
-          <div className="inline-flex px-4 py-2 rounded-full border border-blue-500/20 bg-blue-500/10 text-blue-400 text-sm">
-            Frontend Tool
+      {/* Editor + Preview */}
+      <div className="grid xl:grid-cols-2 gap-6">
+        <div className="rounded-3xl border border-white/10 bg-white/[0.03] overflow-hidden">
+          <div className="border-b border-white/10 px-5 py-4 flex items-center justify-between">
+            <h2 className="font-bold">HTML Editor</h2>
+            <span className="text-xs text-gray-500">Live Editing</span>
           </div>
 
-          <h1 className="mt-6 text-5xl font-black bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-            HTML Preview
-          </h1>
+          <textarea
+            value={html}
+            onChange={(e) => setHtml(e.target.value)}
+            spellCheck={false}
+            className="w-full h-[700px] bg-black text-green-400 p-5 font-mono text-sm outline-none resize-none"
+          />
+        </div>
 
-          <p className="text-gray-400 mt-4 max-w-2xl mx-auto">
-            Write HTML and instantly see the
-            rendered output in real time.
+        <div className="rounded-3xl border border-white/10 bg-white/[0.03] overflow-hidden">
+          <div className="border-b border-white/10 px-5 py-4 flex items-center justify-between">
+            <h2 className="font-bold">Live Preview</h2>
+            <span className="text-xs text-gray-500">Sandboxed Output</span>
+          </div>
+
+          <iframe
+            title="HTML Preview"
+            srcDoc={html}
+            className="w-full h-[700px] bg-white"
+            sandbox="allow-scripts"
+          />
+        </div>
+      </div>
+
+      {/* Tips */}
+      <div className="grid md:grid-cols-3 gap-6 mt-10">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <h3 className="font-bold mb-2">Instant Rendering</h3>
+          <p className="text-sm text-gray-400">
+            Changes appear immediately in the preview window.
           </p>
-
         </div>
 
-        {/* Actions */}
-        <div className="flex flex-wrap gap-3 mb-6">
-
-          <button
-            onClick={copyHtml}
-            className="px-5 py-3 rounded-xl bg-blue-500 hover:bg-blue-600 transition"
-          >
-            Copy HTML
-          </button>
-
-          <button
-            onClick={downloadHtml}
-            className="px-5 py-3 rounded-xl bg-green-500 text-black font-semibold hover:bg-green-400 transition"
-          >
-            Download HTML
-          </button>
-
-          <button
-            onClick={openFullscreen}
-            className="px-5 py-3 rounded-xl border border-white/10 hover:bg-white/5 transition"
-          >
-            Fullscreen Preview
-          </button>
-
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <h3 className="font-bold mb-2">Sandboxed &amp; Safe</h3>
+          <p className="text-sm text-gray-400">
+            The preview renders in an isolated iframe with a restricted
+            sandbox, so it can never reach or affect this page.
+          </p>
         </div>
 
-        {/* Editor + Preview */}
-        <div className="grid xl:grid-cols-2 gap-6">
-
-          {/* Editor */}
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] overflow-hidden">
-
-            <div className="border-b border-white/10 px-5 py-4 flex items-center justify-between">
-
-              <h2 className="font-bold">
-                HTML Editor
-              </h2>
-
-              <span className="text-xs text-gray-500">
-                Live Editing
-              </span>
-
-            </div>
-
-            <textarea
-              value={html}
-              onChange={(e) =>
-                setHtml(e.target.value)
-              }
-              spellCheck={false}
-              className="w-full h-[700px] bg-black text-green-400 p-5 font-mono text-sm outline-none resize-none"
-            />
-
-          </div>
-
-          {/* Preview */}
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] overflow-hidden">
-
-            <div className="border-b border-white/10 px-5 py-4 flex items-center justify-between">
-
-              <h2 className="font-bold">
-                Live Preview
-              </h2>
-
-              <span className="text-xs text-gray-500">
-                Rendered Output
-              </span>
-
-            </div>
-
-            <iframe
-              title="HTML Preview"
-              srcDoc={html}
-              className="w-full h-[700px] bg-white"
-              sandbox="allow-scripts"
-            />
-
-          </div>
-
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <h3 className="font-bold mb-2">Export Files</h3>
+          <p className="text-sm text-gray-400">
+            Download your work as a ready-to-use HTML file.
+          </p>
         </div>
-
-        {/* Tips */}
-        <div className="grid md:grid-cols-3 gap-6 mt-10">
-
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-
-            <h3 className="font-bold mb-2">
-              Instant Rendering
-            </h3>
-
-            <p className="text-sm text-gray-400">
-              Changes appear immediately in the
-              preview window.
-            </p>
-
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-
-            <h3 className="font-bold mb-2">
-              Practice HTML
-            </h3>
-
-            <p className="text-sm text-gray-400">
-              Great for beginners learning tags,
-              layouts, and web structure.
-            </p>
-
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-
-            <h3 className="font-bold mb-2">
-              Export Files
-            </h3>
-
-            <p className="text-sm text-gray-400">
-              Download your work as a ready-to-use
-              HTML file.
-            </p>
-
-          </div>
-
-        </div>
-
       </div>
-
-    </main>
+    </ToolShell>
   );
 }
