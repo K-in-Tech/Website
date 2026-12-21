@@ -1,15 +1,60 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import {
-  auth,
-  currentUser,
-} from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
+import { roadmaps } from "@/data/roadmaps";
 
 export const dynamic = "force-dynamic";
 
+const userIncludes = {
+  blogs: {
+    orderBy: { createdAt: "desc" as const },
+    take: 5,
+  },
+
+  projects: {
+    orderBy: { createdAt: "desc" as const },
+    take: 5,
+  },
+
+  experiences: {
+    orderBy: { createdAt: "desc" as const },
+    take: 5,
+  },
+
+  jobs: {
+    orderBy: { createdAt: "desc" as const },
+    take: 5,
+  },
+
+  solved: {
+    orderBy: { createdAt: "desc" as const },
+  },
+
+  roadmapEnrollments: {
+    orderBy: { createdAt: "desc" as const },
+    take: 5,
+  },
+
+  bookmarks: true,
+  notes: true,
+
+  _count: {
+    select: {
+      blogs: true,
+      projects: true,
+      experiences: true,
+      jobs: true,
+      bookmarks: true,
+      notes: true,
+      roadmapEnrollments: true,
+    },
+  },
+};
+
 export async function GET() {
   try {
-    const { userId } = await auth();
+    const session = await auth();
+    const userId = session?.user?.id;
 
     if (!userId) {
       return NextResponse.json(
@@ -23,142 +68,24 @@ export async function GET() {
       );
     }
 
-    const clerkUser = await currentUser();
-
-    let user = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: {
-        clerkId: userId,
+        id: userId,
       },
 
-      include: {
-        blogs: {
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: 5,
-        },
-
-        projects: {
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: 5,
-        },
-
-        solved: {
-          orderBy: {
-            createdAt: "desc",
-          },
-        },
-
-        bookmarks: true,
-        notes: true,
-      },
+      include: userIncludes,
     });
 
-    // ==================================
-    // CREATE USER IF MISSING
-    // ==================================
-
     if (!user) {
-      user = await prisma.user.create({
-        data: {
-          clerkId: userId,
-
-          name:
-            clerkUser?.fullName ||
-            clerkUser?.firstName ||
-            clerkUser?.username ||  
-            "Developer",
-
-          email:
-            clerkUser?.emailAddresses?.[0]
-              ?.emailAddress || null,
-
-          imageUrl:
-            clerkUser?.imageUrl || null,
-
-          xp: 0,
-          streak: 0,
+      return NextResponse.json(
+        {
+          success: false,
+          error: "User not found",
         },
-
-        include: {
-          blogs: {
-            orderBy: {
-              createdAt: "desc",
-            },
-            take: 5,
-          },
-
-          projects: {
-            orderBy: {
-              createdAt: "desc",
-            },
-            take: 5,
-          },
-
-          solved: {
-            orderBy: {
-              createdAt: "desc",
-            },
-          },
-
-          bookmarks: true,
-          notes: true,
-        },
-      });
-    }
-
-    // ==================================
-    // AUTO UPDATE OLD USERS
-    // ==================================
-
-    if (
-      !user.name ||
-      user.name === "Developer"
-    ) {
-      user = await prisma.user.update({
-        where: {
-          id: user.id,
-        },
-
-        data: {
-          name:
-            clerkUser?.fullName ||
-            clerkUser?.firstName ||
-            clerkUser?.username ||
-            user.name,
-
-          imageUrl:
-            clerkUser?.imageUrl ||
-            user.imageUrl,
-        },
-
-        include: {
-          blogs: {
-            orderBy: {
-              createdAt: "desc",
-            },
-            take: 5,
-          },
-
-          projects: {
-            orderBy: {
-              createdAt: "desc",
-            },
-            take: 5,
-          },
-
-          solved: {
-            orderBy: {
-              createdAt: "desc",
-            },
-          },
-
-          bookmarks: true,
-          notes: true,
-        },
-      });
+        {
+          status: 404,
+        }
+      );
     }
 
     // ==================================
@@ -220,6 +147,26 @@ export async function GET() {
       user.solved.slice(0, 10);
 
     // ==================================
+    // ENROLLED ROADMAPS
+    // ==================================
+
+    const recentRoadmaps = user.roadmapEnrollments.map((enrollment) => {
+      const roadmap = roadmaps.find(
+        (r) => r.slug === enrollment.roadmapSlug
+      );
+
+      return {
+        slug: enrollment.roadmapSlug,
+        enrolledAt: enrollment.createdAt,
+        title: roadmap?.title || enrollment.roadmapSlug,
+        description: roadmap?.description || "",
+        category: roadmap?.category || "",
+        difficulty: roadmap?.difficulty || "",
+        duration: roadmap?.duration || "",
+      };
+    });
+
+    // ==================================
     // RESPONSE
     // ==================================
 
@@ -236,7 +183,7 @@ export async function GET() {
           user.email || null,
 
         imageUrl:
-          user.imageUrl || null,
+          user.image || null,
       },
 
       xp: user.xp,
@@ -261,16 +208,25 @@ export async function GET() {
         hardSolved,
 
         blogs:
-          user.blogs.length,
+          user._count.blogs,
 
         projects:
-          user.projects.length,
+          user._count.projects,
+
+        experiences:
+          user._count.experiences,
+
+        jobs:
+          user._count.jobs,
 
         notes:
-          user.notes.length,
+          user._count.notes,
 
         bookmarks:
-          user.bookmarks.length,
+          user._count.bookmarks,
+
+        roadmaps:
+          user._count.roadmapEnrollments,
 
         xp: user.xp,
       },
@@ -281,7 +237,15 @@ export async function GET() {
       recentProjects:
         user.projects,
 
+      recentExperiences:
+        user.experiences,
+
+      recentJobs:
+        user.jobs,
+
       recentSolved,
+
+      recentRoadmaps,
 
       chartData,
 

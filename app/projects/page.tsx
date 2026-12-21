@@ -2,6 +2,38 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import ErrorState from "@/components/ui/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { FolderGit2 } from "lucide-react";
+
+const PROJECT_GRADIENTS = [
+  "from-indigo-500 to-cyan-400",
+  "from-emerald-500 to-teal-400",
+  "from-purple-500 to-fuchsia-400",
+  "from-pink-500 to-rose-400",
+  "from-amber-500 to-orange-400",
+  "from-blue-500 to-indigo-400",
+  "from-teal-500 to-lime-400",
+  "from-rose-500 to-orange-400",
+];
+
+function getProjectGradient(id: string) {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  }
+  return PROJECT_GRADIENTS[hash % PROJECT_GRADIENTS.length];
+}
+
+// GitHub generates a real, repo-specific social-preview banner for every public repo at this
+// URL, so a project linked to GitHub gets its actual repo's image instead of a generic graphic.
+function getGithubPreviewImage(githubUrl?: string) {
+  if (!githubUrl) return null;
+  const match = githubUrl.match(/github\.com\/([^/]+)\/([^/]+)/i);
+  if (!match) return null;
+  const [, owner, repo] = match;
+  return `https://opengraph.githubassets.com/1/${owner}/${repo.replace(/\.git$/, "")}`;
+}
 
 type Project = {
   id: string;
@@ -17,6 +49,33 @@ type Project = {
     name?: string;
   };
 };
+
+function ProjectImage({ project }: { project: Project }) {
+  const [errored, setErrored] = useState(false);
+  const src = project.imageUrl || getGithubPreviewImage(project.githubUrl);
+
+  if (!src || errored) {
+    return (
+      <div
+        className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${getProjectGradient(
+          project.id
+        )} transition duration-700 group-hover:scale-105`}
+      >
+        <FolderGit2 className="h-16 w-16 text-black/30" />
+      </div>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={project.title}
+      onError={() => setErrored(true)}
+      className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
+    />
+  );
+}
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -125,17 +184,60 @@ export default function ProjectsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center text-white">
-        Loading Projects...
-      </div>
+      <main className="min-h-screen bg-black text-white">
+
+        {/* HERO */}
+        <section className="relative overflow-hidden border-b border-white/10">
+          <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 via-blue-500/10 to-purple-500/10" />
+          <div className="relative max-w-7xl mx-auto px-6 py-20">
+            <div className="max-w-4xl space-y-6">
+              <Skeleton className="h-8 w-56 rounded-full" />
+              <Skeleton className="h-16 w-full max-w-2xl" />
+              <Skeleton className="h-6 w-full max-w-xl" />
+              <div className="flex gap-4 pt-4">
+                <Skeleton className="h-14 w-40 rounded-2xl" />
+                <Skeleton className="h-14 w-40 rounded-2xl" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* STATS */}
+        <section className="max-w-7xl mx-auto px-6 py-10">
+          <div className="grid md:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, i) => (
+              <Skeleton key={i} className="h-28 rounded-3xl" />
+            ))}
+          </div>
+        </section>
+
+        {/* FILTERS */}
+        <section className="max-w-7xl mx-auto px-6 mb-12">
+          <div className="grid md:grid-cols-[1fr_250px] gap-4">
+            <Skeleton className="h-12 rounded-xl" />
+            <Skeleton className="h-12 rounded-xl" />
+          </div>
+        </section>
+
+        {/* GRID */}
+        <section className="max-w-7xl mx-auto px-6 pb-20">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, i) => (
+              <Skeleton key={i} className="h-80 rounded-3xl" />
+            ))}
+          </div>
+        </section>
+
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center text-red-400">
-        {error}
-      </div>
+      <ErrorState
+        message={error}
+        onRetry={() => window.location.reload()}
+      />
     );
   }
 
@@ -320,16 +422,7 @@ export default function ProjectsPage() {
 
                 <div className="relative overflow-hidden h-60">
 
-                  <img
-                    src={
-                      project.imageUrl ||
-                      "https://images.unsplash.com/photo-1498050108023-c5249f4df085"
-                    }
-                    alt={
-                      project.title
-                    }
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
-                  />
+                  <ProjectImage project={project} />
 
                 </div>
 

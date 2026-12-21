@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react";
+import { problems } from "@/data/problems";
 
 type BookmarkType = {
   id: string;
@@ -16,15 +17,15 @@ type BookmarkType = {
   createdAt: string;
 };
 
-function getCategory(slug: string) {
-  // simple heuristic tagging (replace later with DB field)
-  if (slug.includes("array")) return "Arrays";
-  if (slug.includes("graph")) return "Graphs";
-  if (slug.includes("dp") || slug.includes("dynamic")) return "DP";
-  if (slug.includes("tree")) return "Trees";
-  if (slug.includes("string")) return "Strings";
-  return "Other";
+function getProblem(slug: string) {
+  return problems.find((p) => p.slug === slug);
 }
+
+const difficultyStyle: Record<string, string> = {
+  Easy: "text-green-400",
+  Medium: "text-yellow-400",
+  Hard: "text-red-400",
+};
 
 export default function BookmarksPage() {
   const [bookmarks, setBookmarks] = useState<BookmarkType[]>([]);
@@ -105,14 +106,17 @@ export default function BookmarksPage() {
 
   // ---------------- FILTERED LIST ----------------
   const filtered = useMemo(() => {
-    return bookmarks.filter((b) =>
-      b.problemSlug.toLowerCase().includes(search.toLowerCase())
-    );
+    return bookmarks.filter((b) => {
+      const title = getProblem(b.problemSlug)?.title || b.problemSlug;
+      return title.toLowerCase().includes(search.toLowerCase());
+    });
   }, [bookmarks, search]);
 
   // ---------------- ANALYTICS ----------------
   const stats = useMemo(() => {
-    const categories = bookmarks.map((b) => getCategory(b.problemSlug));
+    const categories = bookmarks.map(
+      (b) => getProblem(b.problemSlug)?.category || "Other"
+    );
 
     return {
       total: bookmarks.length,
@@ -194,7 +198,9 @@ export default function BookmarksPage() {
       ) : (
         <div className="space-y-3">
           {filtered.map((b) => {
-            const category = getCategory(b.problemSlug);
+            const problem = getProblem(b.problemSlug);
+            const title = problem?.title || b.problemSlug;
+            const category = problem?.category || "Other";
 
             return (
               <div
@@ -204,13 +210,25 @@ export default function BookmarksPage() {
                 {/* LEFT */}
                 <div>
                   <Link
-                    href={`/problems/${b.problemSlug}`}
+                    href={`/coding/${b.problemSlug}`}
                     className="font-medium hover:text-blue-400 transition"
                   >
-                    {b.problemSlug}
+                    {title}
                   </Link>
 
                   <div className="flex items-center gap-2 mt-1 text-xs text-white/40">
+                    {problem?.difficulty && (
+                      <>
+                        <span
+                          className={
+                            difficultyStyle[problem.difficulty] || ""
+                          }
+                        >
+                          {problem.difficulty}
+                        </span>
+                        <span>•</span>
+                      </>
+                    )}
                     <span>{category}</span>
                     <span>•</span>
                     <span>

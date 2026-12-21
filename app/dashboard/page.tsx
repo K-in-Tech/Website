@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import ErrorState from "@/components/ui/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import ProfileHero from "./components/ProfileHero";
 import QuickActions from "./components/QuickActions";
 import StatsGrid from "./components/StatsGrid";
@@ -11,6 +13,9 @@ import Achievements from "./components/Achievements";
 import RecentSolved from "./components/RecentSolved";
 import RecentProjects from "./components/RecentProjects";
 import RecentBlogs from "./components/RecentBlogs";
+import RecentExperiences from "./components/RecentExperiences";
+import RecentJobs from "./components/RecentJobs";
+import RecentRoadmaps from "./components/RecentRoadmaps";
 
 export default function DashboardPage() {
   const [data, setData] = useState<any>(null);
@@ -59,27 +64,72 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-14 h-14 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="mt-4 text-gray-400">Loading Dashboard...</p>
+      <main className="min-h-screen bg-black text-white">
+        <div className="max-w-7xl mx-auto px-6 py-10 space-y-8">
+
+          {/* HERO */}
+          <div className="rounded-3xl border border-white/10 bg-white/5 p-8">
+            <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
+              <div className="flex flex-col items-center gap-4 sm:flex-row">
+                <Skeleton className="h-[110px] w-[110px] rounded-full" />
+                <div className="space-y-3 text-center sm:text-left">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-8 w-48" />
+                  <div className="flex justify-center gap-2 sm:justify-start">
+                    <Skeleton className="h-6 w-20 rounded-full" />
+                    <Skeleton className="h-6 w-28 rounded-full" />
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Skeleton className="h-11 w-32 rounded-xl" />
+                <Skeleton className="h-11 w-32 rounded-xl" />
+                <Skeleton className="h-11 w-28 rounded-xl" />
+              </div>
+            </div>
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {[...Array(6)].map((_, i) => (
+                <Skeleton key={i} className="h-20 rounded-2xl" />
+              ))}
+            </div>
+          </div>
+
+          {/* QUICK ACTIONS */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[...Array(8)].map((_, i) => (
+              <Skeleton key={i} className="h-28 rounded-2xl" />
+            ))}
+          </div>
+
+          {/* STATS GRID */}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[...Array(11)].map((_, i) => (
+              <Skeleton key={i} className="h-24 rounded-2xl" />
+            ))}
+          </div>
+
+          {/* CHARTS */}
+          <div className="grid gap-6 xl:grid-cols-2">
+            <Skeleton className="h-80 rounded-3xl" />
+            <Skeleton className="h-80 rounded-3xl" />
+          </div>
+
+          {/* RECENT SECTIONS */}
+          {[...Array(6)].map((_, i) => (
+            <Skeleton key={i} className="h-64 rounded-3xl" />
+          ))}
+
         </div>
-      </div>
+      </main>
     );
   }
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-white">
-            Dashboard Error
-          </h1>
-          <p className="text-gray-400 mt-3">
-            Failed to load dashboard
-          </p>
-        </div>
-      </div>
+      <ErrorState
+        message="Couldn't load your dashboard data. Please try again."
+        onRetry={() => window.location.reload()}
+      />
     );
   }
 
@@ -103,6 +153,14 @@ export default function DashboardPage() {
           solved={data.solved?.total || 0}
           blogs={data.stats?.blogs || 0}
           projects={data.stats?.projects || 0}
+          experiences={data.stats?.experiences || 0}
+          jobs={data.stats?.jobs || 0}
+          onProfileUpdated={(user) =>
+            setData((prev: typeof data) => ({
+              ...prev,
+              user: { ...prev.user, name: user.name, imageUrl: user.image },
+            }))
+          }
         />
 
         {/* ACTIONS */}
@@ -118,7 +176,10 @@ export default function DashboardPage() {
           hard={data.solved?.hard || 0}
           blogs={data.stats?.blogs || 0}
           projects={data.stats?.projects || 0}
+          experiences={data.stats?.experiences || 0}
+          jobs={data.stats?.jobs || 0}
           bookmarks={data.stats?.bookmarks || 0}
+          roadmaps={data.stats?.roadmaps || 0}
         />
 
         {/* CHARTS */}
@@ -146,8 +207,17 @@ export default function DashboardPage() {
         {/* RECENT SOLVED */}
         <RecentSolved solved={data.recentSolved || []} />
 
+        {/* ROADMAPS */}
+        <RecentRoadmaps roadmaps={data.recentRoadmaps || []} />
+
         {/* PROJECTS */}
         <RecentProjects projects={data.recentProjects || []} />
+
+        {/* EXPERIENCES */}
+        <RecentExperiences experiences={data.recentExperiences || []} />
+
+        {/* JOBS */}
+        <RecentJobs jobs={data.recentJobs || []} />
 
         {/* BLOGS */}
         <RecentBlogs

@@ -1,9 +1,22 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { ClerkProvider } from "@clerk/nextjs";
+import { Geist, Geist_Mono } from "next/font/google";
+import SessionProvider from "@/components/providers/session-provider";
 
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kintech.dev"),
@@ -106,18 +119,29 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
-      <html lang="en" suppressHydrationWarning>
+    <SessionProvider>
+      <html
+        lang="en"
+        className={`dark ${geistSans.variable} ${geistMono.variable}`}
+        suppressHydrationWarning
+      >
         <body
           className="
             min-h-screen
-            bg-black
-            text-white
+            bg-background
+            text-foreground
+            font-sans
             antialiased
-            selection:bg-blue-500
+            selection:bg-indigo-500/30
             selection:text-white
           "
         >
+          <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+            <div className="absolute -top-40 left-1/2 h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-indigo-600/10 blur-[140px]" />
+            <div className="absolute top-1/3 -right-40 h-[420px] w-[420px] rounded-full bg-purple-600/10 blur-[140px]" />
+            <div className="absolute bottom-0 -left-40 h-[420px] w-[420px] rounded-full bg-cyan-500/5 blur-[140px]" />
+          </div>
+
           <div className="flex min-h-screen flex-col">
             <Navbar />
 
@@ -129,6 +153,6 @@ export default function RootLayout({
           </div>
         </body>
       </html>
-    </ClerkProvider>
+    </SessionProvider>
   );
 }

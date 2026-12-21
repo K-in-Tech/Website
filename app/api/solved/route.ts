@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 
 // ========================================
 // GET SOLVED PROBLEMS
@@ -8,7 +8,8 @@ import { auth } from "@clerk/nextjs/server";
 
 export async function GET() {
   try {
-    const { userId } = await auth();
+    const session = await auth();
+    const userId = session?.user?.id;
 
     if (!userId) {
       return NextResponse.json([]);
@@ -16,7 +17,7 @@ export async function GET() {
 
     const user = await prisma.user.findUnique({
       where: {
-        clerkId: userId,
+        id: userId,
       },
       include: {
         solved: {
@@ -65,7 +66,8 @@ export async function POST(
   req: Request
 ) {
   try {
-    const { userId } = await auth();
+    const session = await auth();
+    const userId = session?.user?.id;
 
     if (!userId) {
       return NextResponse.json(
@@ -101,7 +103,7 @@ export async function POST(
     const user =
       await prisma.user.findUnique({
         where: {
-          clerkId: userId,
+          id: userId,
         },
       });
 

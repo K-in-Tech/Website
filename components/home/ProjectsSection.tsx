@@ -1,131 +1,103 @@
 import Link from "next/link";
+import { ArrowRight, ExternalLink, FolderGit2 } from "lucide-react";
+import { FaGithub } from "react-icons/fa";
 import { prisma } from "@/lib/prisma";
+import Container from "@/components/layout/container";
+import SectionHeading from "@/components/home/section-heading";
 
 async function getLatestProjects() {
   try {
-    const projects = await prisma.project.findMany({
-      orderBy: {
-        createdAt: "desc",
-      },
+    return await prisma.project.findMany({
+      orderBy: { createdAt: "desc" },
       take: 3,
       include: {
         author: {
-          select: {
-            id: true,
-            name: true,
-            imageUrl: true,
-          },
+          select: { id: true, name: true, image: true },
         },
       },
     });
-
-    return projects;
   } catch (error) {
-    console.error(
-      "Failed to load projects:",
-      error
-    );
+    console.error("Failed to load projects:", error);
     return [];
   }
 }
 
 export default async function ProjectsSection() {
-  const projects =
-    await getLatestProjects();
+  const projects = await getLatestProjects();
 
   return (
-    <section className="py-20 px-6">
+    <section className="py-20">
+      <Container>
+        <SectionHeading
+          eyebrow="Showcase"
+          title="Featured Projects"
+          description="Real-world applications built to showcase engineering skills, architecture, and problem solving."
+        />
 
-      {/* HEADER */}
-      <div className="max-w-6xl mx-auto text-center mb-12">
-
-        <h2 className="text-4xl font-bold">
-          Featured Projects
-        </h2>
-
-        <p className="text-gray-400 mt-4">
-          Real-world applications built
-          to showcase engineering skills,
-          architecture, and problem
-          solving.
-        </p>
-
-      </div>
-
-      {/* PROJECT GRID */}
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-
-        {projects.length === 0 ? (
-          <p className="text-gray-400 text-center col-span-3">
-            No projects available yet
-          </p>
-        ) : (
-          projects.map((project) => (
-            <div
-              key={project.id}
-              className="group rounded-2xl border border-white/10 bg-white/5 p-6 transition-all duration-300 hover:bg-white/10 hover:border-green-500/30"
-            >
-
-              <h3 className="text-xl font-semibold group-hover:text-green-400 transition">
-                {project.title}
-              </h3>
-
-              <p className="mt-3 text-gray-400 line-clamp-3">
-                {project.description}
-              </p>
-
-              <div className="mt-4 text-xs text-gray-500">
-                {new Date(
-                  project.createdAt
-                ).toLocaleDateString()}
-              </div>
-
-              {/* ACTIONS */}
-              <div className="mt-5 flex flex-wrap gap-3">
-
-                {project.liveUrl && (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-xl bg-green-500 px-4 py-2 text-sm font-medium text-black transition hover:bg-green-400"
-                  >
-                    Live Demo
-                  </a>
-                )}
-
-                {project.githubUrl && (
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-xl border border-white/20 px-4 py-2 text-sm font-medium transition hover:bg-white/10"
-                  >
-                    GitHub
-                  </a>
-                )}
-
-              </div>
-
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {projects.length === 0 ? (
+            <div className="card-surface col-span-full flex flex-col items-center gap-3 py-16 text-center">
+              <FolderGit2 className="size-6 text-muted-foreground" />
+              <p className="text-muted-foreground">No projects published yet</p>
             </div>
-          ))
-        )}
+          ) : (
+            projects.map((project) => (
+              <div
+                key={project.id}
+                className="card-surface card-surface-hover group flex flex-col p-6 hover:border-emerald-500/30"
+              >
+                <h3 className="text-lg font-semibold transition group-hover:text-emerald-300">
+                  {project.title}
+                </h3>
 
-      </div>
+                <p className="mt-3 line-clamp-3 flex-1 text-sm text-muted-foreground">
+                  {project.description}
+                </p>
 
-      {/* SEE ALL */}
-      <div className="text-center mt-10">
+                <div className="mt-4 text-xs text-muted-foreground">
+                  {new Date(project.createdAt).toLocaleDateString()}
+                </div>
 
-        <Link
-          href="/projects"
-          className="inline-flex items-center gap-2 rounded-2xl bg-green-500 px-6 py-3 font-semibold text-black transition hover:bg-green-400"
-        >
-          See All Projects
-          <span>→</span>
-        </Link>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400 ring-1 ring-emerald-500/20 transition hover:bg-emerald-500/15"
+                    >
+                      <ExternalLink className="size-3.5" />
+                      Live Demo
+                    </a>
+                  )}
 
-      </div>
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium transition hover:bg-white/10"
+                    >
+                      <FaGithub className="size-3.5" />
+                      GitHub
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
 
+        <div className="mt-10 text-center">
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 font-semibold text-black transition hover:bg-emerald-400"
+          >
+            See All Projects
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </Container>
     </section>
   );
 }

@@ -1,74 +1,101 @@
-"use client";
-
 import Link from "next/link";
+import {
+  Users,
+  BookOpen,
+  Code2,
+  FolderGit2,
+  MessageSquareQuote,
+  Briefcase,
+  ArrowRight,
+} from "lucide-react";
+import { FaYoutube } from "react-icons/fa";
+import Container from "@/components/layout/container";
 
 export default function StatsSection({
   subscribers,
   tutorials,
   codingProblems,
   projects,
+  experiences,
+  jobs,
   youtubeUrl,
-}: any) {
+}: {
+  subscribers: string;
+  tutorials: string;
+  codingProblems: string;
+  projects: string;
+  experiences: string;
+  jobs: string;
+  youtubeUrl: string;
+}) {
+  const stats = [
+    { icon: Users, value: subscribers, label: "YouTube Subs" },
+    { icon: BookOpen, value: tutorials, label: "Tutorials" },
+    { icon: Code2, value: codingProblems, label: "Coding Problems" },
+    { icon: FolderGit2, value: projects, label: "Projects" },
+    { icon: MessageSquareQuote, value: experiences, label: "Experiences" },
+    { icon: Briefcase, value: jobs, label: "Job Posts" },
+  ];
+
   return (
-    <section className="py-20 px-6">
-
-      <div className="max-w-6xl mx-auto text-center mb-10">
-        <h2 className="text-4xl font-bold">Platform Stats</h2>
-        <p className="text-gray-400 mt-4">
-          Real learning ecosystem overview
-        </p>
-      </div>
-
-      <div className="grid md:grid-cols-4 gap-6 max-w-6xl mx-auto text-center">
-
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5">
-          <h2 className="text-3xl font-bold">{subscribers}</h2>
-          <p className="text-gray-400 mt-2">YouTube Subs</p>
+    <section className="py-20">
+      <Container>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className="card-surface card-surface-hover group p-6 text-center"
+            >
+              <stat.icon className="mx-auto size-5 text-indigo-400 transition-transform group-hover:scale-110" />
+              <div className="mt-4 text-3xl font-bold">{stat.value}</div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {stat.label}
+              </p>
+            </div>
+          ))}
         </div>
 
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5">
-          <h2 className="text-3xl font-bold">{tutorials}</h2>
-          <p className="text-gray-400 mt-2">Tutorials</p>
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a
+            href={youtubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl bg-red-500/10 px-6 py-3 font-semibold text-red-400 ring-1 ring-red-500/20 transition hover:bg-red-500/15"
+          >
+            <FaYoutube className="size-4" />
+            Subscribe
+          </a>
+
+          <Link
+            href="/blogs"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-6 py-3 font-medium transition hover:bg-white/5"
+          >
+            Browse Tutorials
+          </Link>
+
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-6 py-3 font-medium transition hover:bg-white/5"
+          >
+            Browse Projects
+          </Link>
+
+          <Link
+            href="/experiences"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-6 py-3 font-medium transition hover:bg-white/5"
+          >
+            Interview Experiences
+          </Link>
+
+          <Link
+            href="/jobs"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-6 py-3 font-medium transition hover:bg-white/5"
+          >
+            Browse Jobs
+            <ArrowRight className="size-4" />
+          </Link>
         </div>
-
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5">
-          <h2 className="text-3xl font-bold">{codingProblems}</h2>
-          <p className="text-gray-400 mt-2">Coding Problems</p>
-        </div>
-
-        <div className="p-6 rounded-2xl border border-white/10 bg-white/5">
-          <h2 className="text-3xl font-bold">{projects}</h2>
-          <p className="text-gray-400 mt-2">Projects</p>
-        </div>
-
-      </div>
-
-      <div className="flex flex-col md:flex-row justify-center gap-4 mt-10">
-
-        <a
-          href={youtubeUrl}
-          target="_blank"
-          className="px-6 py-3 bg-red-500 rounded-xl font-semibold"
-        >
-          Subscribe
-        </a>
-
-        <Link
-          href="/blogs"
-          className="px-6 py-3 border rounded-xl"
-        >
-          Tutorials
-        </Link>
-
-        <Link
-          href="/projects"
-          className="px-6 py-3 border rounded-xl"
-        >
-          Projects
-        </Link>
-
-      </div>
-
+      </Container>
     </section>
   );
 }

@@ -1,43 +1,17 @@
 import Link from "next/link";
+import { ArrowRight, FileText } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import Container from "@/components/layout/container";
+import SectionHeading from "@/components/home/section-heading";
 
-type Blog = {
-  id: string;
-  slug?: string;
-  title: string;
-  excerpt?: string;
-  category: string;
-  createdAt: string;
-};
-
-async function getLatestBlogs(): Promise<Blog[]> {
+async function getLatestBlogs() {
   try {
-    const res = await fetch(
-      "http://localhost:3000/api/blogs?limit=3",
-      {
-        cache: "no-store",
-      }
-    );
-
-    if (!res.ok) {
-      console.error(
-        "Failed to fetch blogs:",
-        res.status
-      );
-      return [];
-    }
-
-    const data = await res.json();
-
-    if (!data.success) {
-      return [];
-    }
-
-    return data.blogs || [];
+    return await prisma.blog.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 3,
+    });
   } catch (error) {
-    console.error(
-      "Error loading blogs:",
-      error
-    );
+    console.error("Failed to load blogs:", error);
     return [];
   }
 }
@@ -46,76 +20,57 @@ export default async function BlogsSection() {
   const blogs = await getLatestBlogs();
 
   return (
-    <section className="py-20 px-6">
+    <section className="py-20">
+      <Container>
+        <SectionHeading
+          eyebrow="From the blog"
+          title="Latest Blogs & Tutorials"
+          description="Learn concepts, solve problems, and improve your development skills."
+        />
 
-      {/* HEADER */}
-      <div className="max-w-6xl mx-auto text-center mb-12">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {blogs.length === 0 ? (
+            <div className="card-surface col-span-full flex flex-col items-center gap-3 py-16 text-center">
+              <FileText className="size-6 text-muted-foreground" />
+              <p className="text-muted-foreground">No blogs published yet</p>
+            </div>
+          ) : (
+            blogs.map((blog) => (
+              <Link
+                key={blog.id}
+                href={`/blogs/${blog.slug || blog.id}`}
+                className="card-surface card-surface-hover group block p-6 hover:border-indigo-500/30"
+              >
+                <span className="text-xs font-medium tracking-wide text-indigo-400 uppercase">
+                  {blog.category}
+                </span>
 
-        <h2 className="text-4xl font-bold">
-          Latest Blogs & Tutorials
-        </h2>
+                <h3 className="mt-2 line-clamp-2 text-lg font-semibold transition group-hover:text-indigo-300">
+                  {blog.title}
+                </h3>
 
-        <p className="text-gray-400 mt-4">
-          Learn concepts, solve problems,
-          and improve your development
-          skills.
-        </p>
+                <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">
+                  {blog.excerpt || "Read this blog to learn more..."}
+                </p>
 
-      </div>
+                <div className="mt-4 text-xs text-muted-foreground">
+                  {new Date(blog.createdAt).toLocaleDateString()}
+                </div>
+              </Link>
+            ))
+          )}
+        </div>
 
-      {/* BLOG GRID */}
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-
-        {blogs.length === 0 ? (
-          <p className="text-gray-400 col-span-3 text-center">
-            No blogs available yet
-          </p>
-        ) : (
-          blogs.map((blog) => (
-            <Link
-              key={blog.id}
-              href={`/blogs/${
-                blog.slug || blog.id
-              }`}
-              className="group p-6 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-blue-500/30 transition-all duration-300 block"
-            >
-              <p className="text-sm text-blue-400">
-                {blog.category}
-              </p>
-
-              <h3 className="text-xl font-semibold mt-2 line-clamp-2 group-hover:text-blue-400 transition">
-                {blog.title}
-              </h3>
-
-              <p className="text-gray-400 mt-3 line-clamp-3">
-                {blog.excerpt ||
-                  "Read this blog to learn more..."}
-              </p>
-
-              <div className="mt-4 text-sm text-gray-500">
-                {new Date(
-                  blog.createdAt
-                ).toLocaleDateString()}
-              </div>
-            </Link>
-          ))
-        )}
-
-      </div>
-
-      {/* SEE ALL BUTTON */}
-      <div className="text-center mt-10">
-
-        <Link
-          href="/blogs"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-blue-500 hover:bg-blue-600 transition text-black font-semibold"
-        >
-          See All Blogs
-          <span>→</span>
-        </Link>
-
-      </div>
-
+        <div className="mt-10 text-center">
+          <Link
+            href="/blogs"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-black transition hover:bg-zinc-200"
+          >
+            See All Blogs
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </Container>
     </section>
   );
 }

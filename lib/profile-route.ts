@@ -1,11 +1,8 @@
-// lib/profile-route.ts
-
 export function getProfileRoute(
-  profileClerkId: string,
   profileUserId: string,
-  currentClerkId?: string | null
+  currentUserId?: string | null
 ) {
-  if (profileClerkId === currentClerkId) {
+  if (profileUserId === currentUserId) {
     return "/dashboard";
   }
 

@@ -314,7 +314,7 @@ export default async function ProblemPage({
 
           {/* LEFT */}
 
-          <div className="space-y-8">
+          <div className="space-y-8 min-w-0">
 
             <Card title="Problem Statement">
               <p className="text-gray-300 leading-8">
@@ -444,9 +444,9 @@ export default async function ProblemPage({
 
           {/* SIDEBAR */}
 
-          <aside className="space-y-6 lg:sticky lg:top-6 h-fit">
+          <aside className="space-y-6 lg:sticky lg:top-6 h-fit min-w-0">
 
-            <CodeEditorCard />
+            <CodeEditorCard problem={problem} />
 
             <ProblemActions
               slug={problem.slug}

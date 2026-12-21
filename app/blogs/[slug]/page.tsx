@@ -166,9 +166,9 @@ export default async function BlogPage({
 
               <div className="w-14 h-14 rounded-full overflow-hidden border border-white/10">
 
-                {blog.author?.imageUrl ? (
+                {blog.author?.image ? (
                   <img
-                    src={blog.author.imageUrl}
+                    src={blog.author.image}
                     alt={blog.author.name || ""}
                     className="w-full h-full object-cover"
                   />
@@ -324,10 +324,10 @@ export default async function BlogPage({
 
                   <div className="w-16 h-16 rounded-full overflow-hidden">
 
-                    {blog.author?.imageUrl ? (
+                    {blog.author?.image ? (
                       <img
                         src={
-                          blog.author.imageUrl
+                          blog.author.image
                         }
                         alt=""
                         className="w-full h-full object-cover"

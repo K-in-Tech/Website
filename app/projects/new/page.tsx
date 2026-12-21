@@ -23,6 +23,15 @@ type ProjectForm = {
   imageUrl: string;
 };
 
+const JSON_PLACEHOLDER = `{
+  "title": "AI Resume Builder",
+  "description": "Describe your project...",
+  "techStack": "Next.js, Prisma, PostgreSQL",
+  "liveUrl": "https://yourproject.com",
+  "githubUrl": "https://github.com/...",
+  "imageUrl": "https://..."
+}`;
+
 export default function NewProjectPage() {
   const router = useRouter();
 
@@ -36,6 +45,47 @@ export default function NewProjectPage() {
     githubUrl: "",
     imageUrl: "",
   });
+
+  const [inputMode, setInputMode] = useState<"form" | "json">("form");
+  const [jsonText, setJsonText] = useState("");
+  const [jsonError, setJsonError] = useState("");
+
+  function applyJson() {
+    setJsonError("");
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(jsonText);
+    } catch {
+      setJsonError(
+        "That's not valid JSON — check for missing quotes, commas or brackets."
+      );
+      return;
+    }
+
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      setJsonError("JSON must be an object with project fields, e.g. { \"title\": ... }.");
+      return;
+    }
+
+    const data = parsed as Record<string, unknown>;
+
+    setForm((prev) => ({
+      title: typeof data.title === "string" ? data.title : prev.title,
+      description:
+        typeof data.description === "string" ? data.description : prev.description,
+      techStack:
+        typeof data.techStack === "string" ? data.techStack : prev.techStack,
+      liveUrl: typeof data.liveUrl === "string" ? data.liveUrl : prev.liveUrl,
+      githubUrl:
+        typeof data.githubUrl === "string" ? data.githubUrl : prev.githubUrl,
+      imageUrl:
+        typeof data.imageUrl === "string" ? data.imageUrl : prev.imageUrl,
+    }));
+
+    setInputMode("form");
+  }
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -159,6 +209,66 @@ export default function NewProjectPage() {
             onSubmit={handleSubmit}
             className="rounded-3xl border border-white/10 bg-white/5 p-8 space-y-6"
           >
+
+            {/* FORM / JSON TOGGLE */}
+            <div className="inline-flex rounded-2xl border border-white/10 bg-black p-1">
+              <button
+                type="button"
+                onClick={() => setInputMode("form")}
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition ${
+                  inputMode === "form"
+                    ? "bg-white/10 text-white"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                Form
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setInputMode("json")}
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition ${
+                  inputMode === "json"
+                    ? "bg-white/10 text-white"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                Paste JSON
+              </button>
+            </div>
+
+            {inputMode === "json" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm text-gray-400 mb-2">
+                    Paste a project as JSON
+                  </label>
+
+                  <textarea
+                    value={jsonText}
+                    onChange={(e) => setJsonText(e.target.value)}
+                    placeholder={JSON_PLACEHOLDER}
+                    rows={12}
+                    className="w-full p-4 rounded-2xl bg-black border border-white/10 outline-none font-mono text-sm"
+                  />
+                </div>
+
+                {jsonError && (
+                  <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                    {jsonError}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={applyJson}
+                  className="w-full py-4 rounded-2xl bg-white/10 hover:bg-white/20 transition font-bold text-lg text-white"
+                >
+                  Load into Form
+                </button>
+              </div>
+            ) : (
+              <>
 
             <InputField
               icon={
@@ -284,6 +394,9 @@ export default function NewProjectPage() {
                 </>
               )}
             </button>
+
+              </>
+            )}
 
           </form>
 

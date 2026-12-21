@@ -8,21 +8,62 @@ datasource db {
 }
 
 model User {
-  id          String          @id @default(cuid())
-  clerkId     String          @unique
-  name        String?
-  email       String?         @unique
-  imageUrl    String?
-  xp          Int             @default(0)
-  streak      Int             @default(0)
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id            String          @id @default(cuid())
+  name          String?
+  email         String?         @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  xp            Int             @default(0)
+  streak        Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  accounts    Account[]
+  sessions    Session[]
   blogs       Blog[]
   bookmarks   Bookmark[]
   notes       Note[]
   projects    Project[]
   solved      SolvedProblem[]
   submissions Submission[]
+  roadmapEnrollments RoadmapEnrollment[]
+  experiences Experience[]
+  jobs        Job[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
 
 model Blog {
@@ -116,6 +157,58 @@ model Bookmark {
 
   @@unique([userId, problemSlug])
   @@index([userId])
+}
+
+model RoadmapEnrollment {
+  id          String   @id @default(cuid())
+  userId      String
+  roadmapSlug String
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roadmapSlug])
+  @@index([userId])
+}
+
+model Experience {
+  id         String   @id @default(cuid())
+  title      String
+  company    String
+  role       String
+  outcome    String   @default("In Process")
+  difficulty String   @default("Medium")
+  content    String
+  slug       String   @unique
+  tags       String   @default("")
+  views      Int      @default(0)
+  likes      Int      @default(0)
+  authorId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+}
+
+model Job {
+  id             String   @id @default(cuid())
+  title          String
+  company        String
+  location       String
+  workType       String   @default("Remote")
+  employmentType String   @default("Full-time")
+  description    String
+  applyUrl       String
+  isReferral     Boolean  @default(false)
+  tags           String   @default("")
+  slug           String   @unique
+  views          Int      @default(0)
+  authorId       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  author         User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
 }
 
 enum Difficulty {

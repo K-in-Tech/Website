@@ -40,7 +40,7 @@ export async function GET() {
           "Developer",
 
         imageUrl:
-          user.imageUrl ||
+          user.image ||
           null,
 
         xp: user.xp,

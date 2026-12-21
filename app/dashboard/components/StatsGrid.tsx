@@ -9,6 +9,9 @@ import {
   Flame,
   Zap,
   Target,
+  Map,
+  MessageSquareQuote,
+  Briefcase,
 } from "lucide-react";
 
 type Props = {
@@ -22,7 +25,10 @@ type Props = {
 
   blogs: number;
   projects: number;
+  experiences: number;
+  jobs: number;
   bookmarks: number;
+  roadmaps: number;
 };
 
 export default function StatsGrid({
@@ -34,7 +40,10 @@ export default function StatsGrid({
   hard,
   blogs,
   projects,
+  experiences,
+  jobs,
   bookmarks,
+  roadmaps,
 }: Props) {
   const stats = [
     {
@@ -94,6 +103,22 @@ export default function StatsGrid({
       iconColor: "text-green-400",
     },
     {
+      title: "Experiences",
+      value: experiences,
+      icon: MessageSquareQuote,
+      color:
+        "from-amber-500/20 to-orange-500/20",
+      iconColor: "text-amber-400",
+    },
+    {
+      title: "Job Posts",
+      value: jobs,
+      icon: Briefcase,
+      color:
+        "from-cyan-500/20 to-blue-500/20",
+      iconColor: "text-cyan-400",
+    },
+    {
   title: "Bookmarks",
   value: bookmarks,
   icon: Bookmark,
@@ -101,6 +126,14 @@ export default function StatsGrid({
     "from-pink-500/20 to-purple-500/20",
   iconColor: "text-pink-400",
 },
+    {
+      title: "Roadmaps",
+      value: roadmaps,
+      icon: Map,
+      color:
+        "from-indigo-500/20 to-blue-500/20",
+      iconColor: "text-indigo-400",
+    },
   ];
 
   return (

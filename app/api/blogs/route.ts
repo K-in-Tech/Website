@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -63,8 +63,7 @@ export async function GET(req: Request) {
             select: {
               id: true,
               name: true,
-              imageUrl: true,
-              clerkId: true,
+              image: true,
             },
           },
         },
@@ -106,7 +105,8 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await auth();
+    const session = await auth();
+    const userId = session?.user?.id;
 
     if (!userId) {
       return NextResponse.json(
@@ -119,8 +119,6 @@ export async function POST(req: Request) {
         }
       );
     }
-
-    const clerkUser = await currentUser();
 
     const body = await req.json();
 
@@ -169,27 +167,17 @@ export async function POST(req: Request) {
       slug = `${slug}-${Date.now()}`;
     }
 
-    let user = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: {
-        clerkId: userId,
+        id: userId,
       },
     });
 
     if (!user) {
-      user = await prisma.user.create({
-        data: {
-          clerkId: userId,
-          name:
-            clerkUser?.fullName ||
-            clerkUser?.username ||
-            "Developer",
-          email:
-            clerkUser?.emailAddresses?.[0]
-              ?.emailAddress || null,
-          imageUrl: clerkUser?.imageUrl || null,
-          xp: 0,
-        },
-      });
+      return NextResponse.json(
+        { success: false, error: "User not found" },
+        { status: 404 }
+      );
     }
 
     const blog = await prisma.blog.create({
@@ -218,8 +206,7 @@ export async function POST(req: Request) {
           select: {
             id: true,
             name: true,
-            imageUrl: true,
-            clerkId: true,
+            image: true,
           },
         },
       },

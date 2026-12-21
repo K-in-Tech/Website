@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import EditProfileDialog from "@/components/profile/EditProfileDialog";
 
 type Props = {
   name: string;
@@ -12,6 +12,9 @@ type Props = {
   solved: number;
   blogs: number;
   projects: number;
+  experiences: number;
+  jobs: number;
+  onProfileUpdated?: (user: { name: string; image: string | null }) => void;
 };
 
 export default function ProfileHero({
@@ -22,6 +25,9 @@ export default function ProfileHero({
   solved,
   blogs,
   projects,
+  experiences,
+  jobs,
+  onProfileUpdated,
 }: Props) {
   const level = Math.floor(xp / 100) + 1;
 
@@ -43,7 +49,8 @@ export default function ProfileHero({
 
             <div className="relative">
 
-              <Image
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 src={
                   imageUrl ||
                   `https://ui-avatars.com/api/?name=${encodeURIComponent(
@@ -53,7 +60,7 @@ export default function ProfileHero({
                 alt={name}
                 width={110}
                 height={110}
-                className="rounded-full border-4 border-white/10"
+                className="h-[110px] w-[110px] rounded-full border-4 border-white/10 object-cover"
               />
 
               <div className="absolute -bottom-1 -right-1 bg-green-500 w-6 h-6 rounded-full border-4 border-black" />
@@ -87,7 +94,9 @@ export default function ProfileHero({
           </div>
 
           {/* RIGHT ACTIONS */}
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
+
+            <EditProfileDialog onUpdated={onProfileUpdated} />
 
             <Link
               href="/projects/new"
@@ -103,12 +112,26 @@ export default function ProfileHero({
               Write Blog
             </Link>
 
+            <Link
+              href="/experiences/new"
+              className="px-5 py-3 rounded-xl bg-amber-500 text-black font-semibold hover:bg-amber-400 transition"
+            >
+              Share Experience
+            </Link>
+
+            <Link
+              href="/jobs/new"
+              className="px-5 py-3 rounded-xl bg-cyan-500 text-black font-semibold hover:bg-cyan-400 transition"
+            >
+              Post a Job
+            </Link>
+
           </div>
 
         </div>
 
         {/* STATS */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mt-10">
 
           <StatCard
             title="XP Earned"
@@ -128,6 +151,16 @@ export default function ProfileHero({
           <StatCard
             title="Projects Built"
             value={projects}
+          />
+
+          <StatCard
+            title="Experiences Shared"
+            value={experiences}
+          />
+
+          <StatCard
+            title="Jobs Posted"
+            value={jobs}
           />
 
         </div>
