@@ -4,7 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ErrorState from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import Pagination from "@/components/ui/pagination";
 import { Briefcase, MapPin, Building2 } from "lucide-react";
+
+const PAGE_SIZE = 9;
 
 type JobAuthor = {
   id: string;
@@ -92,6 +95,8 @@ export default function JobsPage() {
   const [workType, setWorkType] = useState("all");
   const [employmentType, setEmploymentType] = useState("all");
 
+  const [page, setPage] = useState(1);
+
   useEffect(() => {
     async function fetchJobs() {
       try {
@@ -136,6 +141,21 @@ export default function JobsPage() {
       return matchesSearch && matchesWorkType && matchesEmploymentType;
     });
   }, [jobs, search, workType, employmentType]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredJobs.length / PAGE_SIZE)
+  );
+
+  const paginatedJobs = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filteredJobs.slice(start, start + PAGE_SIZE);
+  }, [filteredJobs, page]);
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   const companiesHiring = useMemo(
     () => new Set(jobs.map((job) => job.company.toLowerCase())).size,
@@ -273,13 +293,19 @@ export default function JobsPage() {
             type="text"
             placeholder="Search jobs, companies, locations..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="p-4 rounded-2xl bg-white/5 border border-white/10 outline-none focus:border-green-500"
           />
 
           <select
             value={workType}
-            onChange={(e) => setWorkType(e.target.value)}
+            onChange={(e) => {
+              setWorkType(e.target.value);
+              setPage(1);
+            }}
             className="p-4 rounded-2xl bg-white/5 border border-white/10"
           >
             {WORK_TYPES.map((type) => (
@@ -291,7 +317,10 @@ export default function JobsPage() {
 
           <select
             value={employmentType}
-            onChange={(e) => setEmploymentType(e.target.value)}
+            onChange={(e) => {
+              setEmploymentType(e.target.value);
+              setPage(1);
+            }}
             className="p-4 rounded-2xl bg-white/5 border border-white/10"
           >
             {EMPLOYMENT_TYPES.map((type) => (
@@ -318,7 +347,7 @@ export default function JobsPage() {
       {/* JOBS */}
       <section className="max-w-7xl mx-auto px-6 pb-20">
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
-          {filteredJobs.map((job) => {
+          {paginatedJobs.map((job) => {
             const tagList = job.tags
               .split(",")
               .map((tag) => tag.trim())
@@ -421,6 +450,13 @@ export default function JobsPage() {
             );
           })}
         </div>
+
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          activeClassName="bg-green-500 text-black"
+        />
       </section>
     </main>
   );

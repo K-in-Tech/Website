@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ErrorState from "@/components/ui/error-state";
+import Pagination from "@/components/ui/pagination";
+
+const PAGE_SIZE = 9;
 
 type Blog = {
   id: string;
@@ -46,6 +49,8 @@ export default function BlogsPage() {
 
   const [category, setCategory] =
     useState("all");
+
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     fetchBlogs();
@@ -113,6 +118,21 @@ export default function BlogsPage() {
       search,
       category,
     ]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredBlogs.length / PAGE_SIZE)
+  );
+
+  const paginatedBlogs = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filteredBlogs.slice(start, start + PAGE_SIZE);
+  }, [filteredBlogs, page]);
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   function getReadingTime(
     text?: string
@@ -229,11 +249,12 @@ export default function BlogsPage() {
             type="text"
             placeholder="Search articles..."
             value={search}
-            onChange={(e) =>
+            onChange={(e) => {
               setSearch(
                 e.target.value
-              )
-            }
+              );
+              setPage(1);
+            }}
             className="w-full p-4 rounded-2xl bg-white/5 border border-white/10 outline-none focus:border-blue-500"
           />
 
@@ -242,9 +263,10 @@ export default function BlogsPage() {
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() =>
-                  setCategory(cat)
-                }
+                onClick={() => {
+                  setCategory(cat);
+                  setPage(1);
+                }}
                 className={`px-4 py-2 rounded-full text-sm transition ${
                   category === cat
                     ? "bg-blue-600 text-white"
@@ -289,7 +311,7 @@ export default function BlogsPage() {
 
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
 
-          {filteredBlogs.map(
+          {paginatedBlogs.map(
             (blog) => (
               <article
                 key={blog.id}
@@ -397,6 +419,12 @@ export default function BlogsPage() {
           )}
 
         </div>
+
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+        />
 
       </section>
 

@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ErrorState from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import Pagination from "@/components/ui/pagination";
+
+const PAGE_SIZE = 9;
 
 type Experience = {
   id: string;
@@ -75,6 +78,8 @@ export default function ExperiencesPage() {
 
   const [reloadKey, setReloadKey] = useState(0);
 
+  const [page, setPage] = useState(1);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -124,6 +129,21 @@ export default function ExperiencesPage() {
       return matchesSearch && matchesOutcome;
     });
   }, [experiences, search, outcome]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredExperiences.length / PAGE_SIZE)
+  );
+
+  const paginatedExperiences = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filteredExperiences.slice(start, start + PAGE_SIZE);
+  }, [filteredExperiences, page]);
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   const totalCompanies = useMemo(() => {
     return new Set(experiences.map((experience) => experience.company)).size;
@@ -231,7 +251,10 @@ export default function ExperiencesPage() {
             type="text"
             placeholder="Search by title, company or role..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="w-full p-4 rounded-2xl bg-white/5 border border-white/10 outline-none focus:border-blue-500"
           />
 
@@ -239,7 +262,10 @@ export default function ExperiencesPage() {
             {outcomes.map((o) => (
               <button
                 key={o}
-                onClick={() => setOutcome(o)}
+                onClick={() => {
+                  setOutcome(o);
+                  setPage(1);
+                }}
                 className={`px-4 py-2 rounded-full text-sm transition ${
                   outcome === o
                     ? "bg-blue-600 text-white"
@@ -272,7 +298,7 @@ export default function ExperiencesPage() {
 
       <section className="max-w-7xl mx-auto px-6 pb-20">
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
-          {filteredExperiences.map((experience) => {
+          {paginatedExperiences.map((experience) => {
             const tagList = experience.tags
               .split(",")
               .map((tag) => tag.trim())
@@ -366,6 +392,12 @@ export default function ExperiencesPage() {
             );
           })}
         </div>
+
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+        />
       </section>
     </main>
   );

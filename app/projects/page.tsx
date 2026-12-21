@@ -4,7 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ErrorState from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import Pagination from "@/components/ui/pagination";
 import { FolderGit2 } from "lucide-react";
+
+const PAGE_SIZE = 9;
 
 const PROJECT_GRADIENTS = [
   "from-indigo-500 to-cyan-400",
@@ -85,6 +88,8 @@ export default function ProjectsPage() {
   const [search, setSearch] = useState("");
   const [techFilter, setTechFilter] =
     useState("all");
+
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     async function fetchProjects() {
@@ -181,6 +186,21 @@ export default function ProjectsPage() {
       search,
       techFilter,
     ]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProjects.length / PAGE_SIZE)
+  );
+
+  const paginatedProjects = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filteredProjects.slice(start, start + PAGE_SIZE);
+  }, [filteredProjects, page]);
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   if (loading) {
     return (
@@ -353,21 +373,23 @@ export default function ProjectsPage() {
             type="text"
             placeholder="Search projects..."
             value={search}
-            onChange={(e) =>
+            onChange={(e) => {
               setSearch(
                 e.target.value
-              )
-            }
+              );
+              setPage(1);
+            }}
             className="p-4 rounded-2xl bg-white/5 border border-white/10 outline-none"
           />
 
           <select
             value={techFilter}
-            onChange={(e) =>
+            onChange={(e) => {
               setTechFilter(
                 e.target.value
-              )
-            }
+              );
+              setPage(1);
+            }}
             className="p-4 rounded-2xl bg-white/5 border border-white/10"
           >
             {technologies.map(
@@ -413,7 +435,7 @@ export default function ProjectsPage() {
 
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
 
-          {filteredProjects.map(
+          {paginatedProjects.map(
             (project) => (
               <article
                 key={project.id}
@@ -508,6 +530,13 @@ export default function ProjectsPage() {
           )}
 
         </div>
+
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          activeClassName="bg-green-500 text-black"
+        />
 
       </section>
 
