@@ -57,7 +57,7 @@ export async function generateMetadata({
   const description = getExcerpt(experience.content);
 
   return {
-    title: `${experience.title} at ${experience.company} | K in Tech`,
+    title: `${experience.title} at ${experience.company}`,
     description,
     openGraph: {
       title: `${experience.title} at ${experience.company}`,

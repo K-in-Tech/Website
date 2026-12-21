@@ -257,7 +257,8 @@ export default function JobsPage() {
               </Link>
 
               <div className="px-8 py-4 rounded-2xl border border-white/10 bg-white/5">
-                {jobs.length} Open Roles
+                {jobs.length} Open{" "}
+                {jobs.length === 1 ? "Role" : "Roles"}
               </div>
             </div>
           </div>

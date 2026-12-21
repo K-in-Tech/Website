@@ -215,7 +215,8 @@ export default function ExperiencesPage() {
               </Link>
 
               <div className="px-6 py-3 rounded-xl border border-white/10 bg-white/5">
-                {experiences.length} Experiences
+                {experiences.length}{" "}
+                {experiences.length === 1 ? "Experience" : "Experiences"}
               </div>
             </div>
           </div>

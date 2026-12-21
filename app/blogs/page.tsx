@@ -228,7 +228,8 @@ export default function BlogsPage() {
               </Link>
 
               <div className="px-6 py-3 rounded-xl border border-white/10 bg-white/5">
-                {blogs.length} Articles
+                {blogs.length}{" "}
+                {blogs.length === 1 ? "Article" : "Articles"}
               </div>
 
             </div>
