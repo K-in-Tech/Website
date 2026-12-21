@@ -23,7 +23,9 @@ export async function GET() {
     };
 
     return NextResponse.json(stats);
-  } catch {
+  } catch (error) {
+    console.error("GET HOME STATS ERROR:", error);
+
     return NextResponse.json(
       { error: "Failed to fetch stats" },
       { status: 500 }
