@@ -1,19 +1,41 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Briefcase,
+  ChevronDown,
+  Code2,
+  FolderGit2,
+  MessageSquareQuote,
+  PenSquare,
+  Plus,
+} from "lucide-react";
 import EditProfileDialog from "@/components/profile/EditProfileDialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const XP_PER_LEVEL = 100;
+
+const createLinks = [
+  { label: "Write a blog", href: "/blogs/new", icon: PenSquare },
+  { label: "Publish a project", href: "/projects/new", icon: FolderGit2 },
+  {
+    label: "Share an experience",
+    href: "/experiences/new",
+    icon: MessageSquareQuote,
+  },
+  { label: "Post a job", href: "/jobs/new", icon: Briefcase },
+];
 
 type Props = {
   name: string;
   imageUrl?: string | null;
   xp: number;
-  streak: number;
-
-  solved: number;
-  blogs: number;
-  projects: number;
-  experiences: number;
-  jobs: number;
   onProfileUpdated?: (user: { name: string; image: string | null }) => void;
 };
 
@@ -21,173 +43,81 @@ export default function ProfileHero({
   name,
   imageUrl,
   xp,
-  streak,
-  solved,
-  blogs,
-  projects,
-  experiences,
-  jobs,
   onProfileUpdated,
 }: Props) {
-  const level = Math.floor(xp / 100) + 1;
+  const router = useRouter();
+  const level = Math.floor(xp / XP_PER_LEVEL) + 1;
+  const xpInLevel = xp % XP_PER_LEVEL;
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-transparent backdrop-blur-xl">
+    <section className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={
+            imageUrl ||
+            `https://ui-avatars.com/api/?name=${encodeURIComponent(
+              name
+            )}&background=312e81&color=ffffff&size=160`
+          }
+          alt=""
+          className="size-16 shrink-0 rounded-2xl bg-indigo-950 object-cover ring-1 ring-white/10 sm:size-20"
+        />
 
-      {/* Background Glow */}
-      <div className="absolute inset-0 opacity-30">
-        <div className="absolute -top-24 left-20 w-72 h-72 bg-blue-500/20 blur-3xl rounded-full" />
-        <div className="absolute -bottom-24 right-20 w-72 h-72 bg-purple-500/20 blur-3xl rounded-full" />
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-2xl font-bold sm:text-3xl">{name}</h1>
+
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="font-medium text-indigo-300">Level {level}</span>
+            <span className="text-muted-foreground tabular-nums">
+              {xp.toLocaleString()} XP · {XP_PER_LEVEL - xpInLevel} to level{" "}
+              {level + 1}
+            </span>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-label={`Progress to level ${level + 1}`}
+            aria-valuemin={0}
+            aria-valuemax={XP_PER_LEVEL}
+            aria-valuenow={xpInLevel}
+            className="mt-2 h-1.5 max-w-72 overflow-hidden rounded-full bg-white/10"
+          >
+            <div
+              className="h-full rounded-full bg-indigo-500"
+              style={{ width: `${(xpInLevel / XP_PER_LEVEL) * 100}%` }}
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="relative z-10 p-8 lg:p-10">
+      <div className="flex flex-wrap items-center gap-2 [&>*]:h-10 [&>*]:rounded-xl [&>*]:px-4 [&>*]:py-0 [&>*]:text-sm">
+        <Link
+          href="/coding"
+          className="inline-flex items-center gap-2 bg-indigo-600 font-semibold text-white transition hover:bg-indigo-500"
+        >
+          <Code2 className="size-4" />
+          Solve a problem
+        </Link>
 
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="inline-flex items-center gap-2 border border-white/10 bg-white/5 font-semibold transition hover:bg-white/10">
+            <Plus className="size-4" />
+            Create
+            <ChevronDown className="size-4 text-muted-foreground" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" sideOffset={8} className="w-52">
+            {createLinks.map(({ label, href, icon: Icon }) => (
+              <DropdownMenuItem key={href} onClick={() => router.push(href)}>
+                <Icon />
+                {label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-          {/* LEFT */}
-          <div className="flex items-center gap-6">
-
-            <div className="relative">
-
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={
-                  imageUrl ||
-                  `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                    name
-                  )}&background=111827&color=ffffff`
-                }
-                alt={name}
-                width={110}
-                height={110}
-                className="h-[110px] w-[110px] rounded-full border-4 border-white/10 object-cover"
-              />
-
-              <div className="absolute -bottom-1 -right-1 bg-green-500 w-6 h-6 rounded-full border-4 border-black" />
-
-            </div>
-
-            <div>
-
-              <p className="text-blue-400 text-sm font-medium">
-                Developer Dashboard
-              </p>
-
-              <h1 className="text-4xl font-black mt-1">
-                {name}
-              </h1>
-
-              <div className="flex flex-wrap gap-3 mt-4">
-
-                <span className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-sm">
-                  Level {level}
-                </span>
-
-                <span className="px-3 py-1 rounded-full bg-orange-500/20 text-orange-400 text-sm">
-                  🔥 {streak} Day Streak
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* RIGHT ACTIONS */}
-          <div className="flex flex-wrap gap-3">
-
-            <EditProfileDialog onUpdated={onProfileUpdated} />
-
-            <Link
-              href="/projects/new"
-              className="px-5 py-3 rounded-xl bg-green-500 text-black font-semibold hover:bg-green-400 transition"
-            >
-              New Project
-            </Link>
-
-            <Link
-              href="/blogs/new"
-              className="px-5 py-3 rounded-xl bg-blue-500 text-white font-semibold hover:bg-blue-400 transition"
-            >
-              Write Blog
-            </Link>
-
-            <Link
-              href="/experiences/new"
-              className="px-5 py-3 rounded-xl bg-amber-500 text-black font-semibold hover:bg-amber-400 transition"
-            >
-              Share Experience
-            </Link>
-
-            <Link
-              href="/jobs/new"
-              className="px-5 py-3 rounded-xl bg-cyan-500 text-black font-semibold hover:bg-cyan-400 transition"
-            >
-              Post a Job
-            </Link>
-
-          </div>
-
-        </div>
-
-        {/* STATS */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mt-10">
-
-          <StatCard
-            title="XP Earned"
-            value={xp.toLocaleString()}
-          />
-
-          <StatCard
-            title="Problems Solved"
-            value={solved}
-          />
-
-          <StatCard
-            title="Blogs Written"
-            value={blogs}
-          />
-
-          <StatCard
-            title="Projects Built"
-            value={projects}
-          />
-
-          <StatCard
-            title="Experiences Shared"
-            value={experiences}
-          />
-
-          <StatCard
-            title="Jobs Posted"
-            value={jobs}
-          />
-
-        </div>
-
+        <EditProfileDialog onUpdated={onProfileUpdated} />
       </div>
     </section>
-  );
-}
-
-function StatCard({
-  title,
-  value,
-}: {
-  title: string;
-  value: string | number;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-black/30 p-5">
-
-      <p className="text-gray-400 text-sm">
-        {title}
-      </p>
-
-      <h3 className="text-3xl font-black mt-2">
-        {value}
-      </h3>
-
-    </div>
   );
 }
