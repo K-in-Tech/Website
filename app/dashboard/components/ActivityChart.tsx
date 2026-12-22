@@ -1,141 +1,121 @@
 "use client";
 
 import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
+  Bar,
+  BarChart,
   CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
 } from "recharts";
+import { Code2 } from "lucide-react";
+import { EmptyState, Panel } from "./Panel";
+
+const DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 type ChartData = {
   date: string;
   solved: number;
 };
 
-type Props = {
-  data: ChartData[];
-};
+// The API groups by UTC day, so labels are formatted in UTC too.
+function formatDay(date: string) {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}
+
+// The API only returns days with activity. Fill the gaps so that
+// quiet days show as empty instead of being skipped.
+function lastDays(data: ChartData[]) {
+  const byDate = new Map(data.map((d) => [d.date, d.solved]));
+  const now = Date.now();
+
+  return Array.from({ length: DAYS }, (_, i) => {
+    const date = new Date(now - (DAYS - 1 - i) * DAY_MS)
+      .toISOString()
+      .split("T")[0];
+
+    return { date, solved: byDate.get(date) || 0 };
+  });
+}
 
 export default function ActivityChart({
   data,
-}: Props) {
-  // Ensure chart always renders oldest → newest
-  const sortedData = [...data].sort(
-    (a, b) =>
-      new Date(a.date).getTime() -
-      new Date(b.date).getTime()
-  );
-
-  const totalSolved = sortedData.reduce(
-    (acc, item) => acc + item.solved,
-    0
-  );
+  className,
+}: {
+  data: ChartData[];
+  className?: string;
+}) {
+  const days = lastDays(data);
+  const total = days.reduce((sum, day) => sum + day.solved, 0);
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] p-6 backdrop-blur-xl">
-
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-xl font-bold text-white">
-            Activity Trend
-          </h2>
-
-          <p className="text-sm text-gray-400 mt-1">
-            Problems solved over time
-          </p>
-        </div>
-
-        <div className="text-right">
-          <p className="text-3xl font-black text-blue-400">
-            {totalSolved}
-          </p>
-
-          <p className="text-xs text-gray-500">
-            Total Solved
-          </p>
-        </div>
-      </div>
-
-      {sortedData.length === 0 ? (
-        <div className="h-[300px] flex items-center justify-center text-gray-500 border border-dashed border-white/10 rounded-2xl">
-          No activity yet
-        </div>
+    <Panel
+      title="Activity"
+      description={`${total} ${
+        total === 1 ? "problem" : "problems"
+      } solved in the last ${DAYS} days`}
+      className={className}
+    >
+      {total === 0 ? (
+        <EmptyState
+          icon={Code2}
+          message="Solve a problem to see your activity here."
+          href="/coding"
+          cta="Browse problems"
+        />
       ) : (
-        <ResponsiveContainer
-          width="100%"
-          height={300}
-        >
-          <AreaChart data={sortedData}>
-            <defs>
-              <linearGradient
-                id="activityGradient"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop
-                  offset="0%"
-                  stopColor="#3B82F6"
-                  stopOpacity={0.5}
-                />
-
-                <stop
-                  offset="100%"
-                  stopColor="#3B82F6"
-                  stopOpacity={0}
-                />
-              </linearGradient>
-            </defs>
-
-            <CartesianGrid
-              stroke="#262626"
-              vertical={false}
-            />
-
-            <XAxis
-              dataKey="date"
-              tick={{
-                fill: "#737373",
-                fontSize: 12,
-              }}
-              tickLine={false}
-              axisLine={false}
-            />
-
-            <YAxis
-              tick={{
-                fill: "#737373",
-                fontSize: 12,
-              }}
-              tickLine={false}
-              axisLine={false}
-              allowDecimals={false}
-            />
-
-            <Tooltip
-              contentStyle={{
-                background: "#0f0f0f",
-                border: "1px solid #262626",
-                borderRadius: "12px",
-                color: "white",
-              }}
-            />
-
-            <Area
-              type="monotone"
-              dataKey="solved"
-              stroke="#3B82F6"
-              strokeWidth={3}
-              fill="url(#activityGradient)"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+        <div className="h-56">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={days}
+              margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
+              barCategoryGap={2}
+            >
+              <CartesianGrid stroke="rgb(255 255 255 / 0.07)" vertical={false} />
+              <XAxis
+                dataKey="date"
+                tickFormatter={formatDay}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+                minTickGap={40}
+              />
+              <YAxis
+                width={28}
+                allowDecimals={false}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+              />
+              <Tooltip
+                cursor={{ fill: "rgb(255 255 255 / 0.05)" }}
+                labelFormatter={(label) => formatDay(String(label))}
+                formatter={(value) => [String(value), "Solved"]}
+                contentStyle={{
+                  background: "var(--popover)",
+                  border: "1px solid var(--border)",
+                  borderRadius: 10,
+                  fontSize: 13,
+                }}
+                itemStyle={{ color: "var(--foreground)" }}
+                labelStyle={{ color: "var(--muted-foreground)" }}
+              />
+              <Bar
+                dataKey="solved"
+                fill="#6366f1"
+                radius={[4, 4, 0, 0]}
+                maxBarSize={18}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       )}
-    </div>
+    </Panel>
   );
 }
