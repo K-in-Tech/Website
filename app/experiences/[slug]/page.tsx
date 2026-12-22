@@ -1,4 +1,10 @@
 import { prisma } from "@/lib/prisma";
+import {
+  filterCuratedExperiences,
+  getCuratedExperience,
+  mergeByDate,
+  visibleExperiences,
+} from "@/lib/experiences";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -32,7 +38,11 @@ function difficultyBadgeClass(difficulty: string) {
 }
 
 function getExcerpt(html: string, length = 160) {
-  const plainText = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const plainText = html
+    .replace(/<h[1-6][^>]*>.*?<\/h[1-6]>/g, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
   if (plainText.length <= length) return plainText;
 
@@ -44,9 +54,11 @@ export async function generateMetadata({
 }: Props): Promise<Metadata> {
   const { slug } = await params;
 
-  const experience = await prisma.experience.findUnique({
-    where: { slug },
-  });
+  const experience =
+    getCuratedExperience(slug) ??
+    (await prisma.experience.findFirst({
+      where: { slug, ...visibleExperiences },
+    }));
 
   if (!experience) {
     return {
@@ -69,50 +81,75 @@ export async function generateMetadata({
 export default async function ExperiencePage({ params }: Props) {
   const { slug } = await params;
 
-  const experience = await prisma.experience.findUnique({
-    where: { slug },
-    include: {
-      author: true,
-    },
-  });
+  const curated = getCuratedExperience(slug);
+
+  const experience =
+    curated ??
+    (await prisma.experience.findFirst({
+      where: { slug, ...visibleExperiences },
+      include: {
+        author: true,
+      },
+    }));
 
   if (!experience) return notFound();
 
   let views = experience.views;
 
-  try {
-    const updated = await prisma.experience.update({
+  if (!curated) {
+    try {
+      const updated = await prisma.experience.update({
+        where: {
+          id: experience.id,
+        },
+        data: {
+          views: {
+            increment: 1,
+          },
+        },
+        select: {
+          views: true,
+        },
+      });
+
+      views = updated.views;
+    } catch {}
+  }
+
+  const relatedPosts = await prisma.experience
+    .findMany({
       where: {
-        id: experience.id,
-      },
-      data: {
-        views: {
-          increment: 1,
+        ...visibleExperiences,
+        OR: [
+          { company: experience.company },
+          { outcome: experience.outcome },
+        ],
+        id: {
+          not: experience.id,
         },
       },
-      select: {
-        views: true,
+      orderBy: {
+        createdAt: "desc",
       },
-    });
+      take: 3,
+    })
+    .catch(() => []);
 
-    views = updated.views;
-  } catch {}
+  const relatedCurated = filterCuratedExperiences({}).filter(
+    (item) =>
+      item.id !== experience.id &&
+      (item.company === experience.company ||
+        item.outcome === experience.outcome)
+  );
 
-  const relatedExperiences = await prisma.experience.findMany({
-    where: {
-      OR: [
-        { company: experience.company },
-        { outcome: experience.outcome },
-      ],
-      id: {
-        not: experience.id,
-      },
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-    take: 3,
-  });
+  // Same company first, then newest.
+  const relatedExperiences = mergeByDate(relatedPosts, relatedCurated)
+    .sort(
+      (a, b) =>
+        Number(b.company === experience.company) -
+        Number(a.company === experience.company)
+    )
+    .slice(0, 3);
 
   const tags =
     experience.tags
@@ -129,7 +166,7 @@ export default async function ExperiencePage({ params }: Props) {
     <main className="min-h-screen bg-black text-white">
       {/* HERO */}
       <section className="relative">
-        <div className="h-[300px] bg-gradient-to-br from-blue-600/20 via-purple-600/20 to-cyan-500/20" />
+        <div className="h-[460px] bg-gradient-to-br from-blue-600/20 via-purple-600/20 to-cyan-500/20" />
 
         <div className="absolute inset-0 flex items-end">
           <div className="max-w-5xl mx-auto w-full px-6 pb-16">
@@ -150,13 +187,15 @@ export default async function ExperiencePage({ params }: Props) {
                   {experience.outcome}
                 </span>
 
-                <span
-                  className={`px-4 py-2 rounded-full text-sm ${difficultyBadgeClass(
-                    experience.difficulty
-                  )}`}
-                >
-                  {experience.difficulty}
-                </span>
+                {experience.difficulty && (
+                  <span
+                    className={`px-4 py-2 rounded-full text-sm ${difficultyBadgeClass(
+                      experience.difficulty
+                    )}`}
+                  >
+                    {experience.difficulty}
+                  </span>
+                )}
               </div>
 
               <h1 className="text-4xl md:text-6xl font-black mt-6 leading-tight max-w-4xl">
@@ -165,6 +204,7 @@ export default async function ExperiencePage({ params }: Props) {
 
               <p className="text-gray-300 text-lg mt-6 max-w-3xl">
                 {experience.company} &middot; {experience.role}
+                {curated?.location && <> &middot; {curated.location}</>}
               </p>
             </div>
           </div>
@@ -197,8 +237,25 @@ export default async function ExperiencePage({ params }: Props) {
                 </p>
 
                 <p className="text-sm text-gray-400">
-                  Shared on{" "}
-                  {new Date(experience.createdAt).toLocaleDateString()}
+                  {curated ? (
+                    <>
+                      Summarised from a post on{" "}
+                      <a
+                        href={curated.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-400 hover:underline"
+                      >
+                        {curated.sourceName}
+                      </a>
+                      {curated.postedLabel && ` · ${curated.postedLabel}`}
+                    </>
+                  ) : (
+                    <>
+                      Shared on{" "}
+                      {new Date(experience.createdAt).toLocaleDateString()}
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -206,9 +263,13 @@ export default async function ExperiencePage({ params }: Props) {
             <div className="flex gap-6 text-sm text-gray-400">
               <span>⏱ {readingTime} min read</span>
 
-              <span>👀 {views}</span>
+              {!curated && (
+                <>
+                  <span>👀 {views}</span>
 
-              <span>❤️ {experience.likes}</span>
+                  <span>❤️ {experience.likes}</span>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -302,9 +363,9 @@ export default async function ExperiencePage({ params }: Props) {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4">
                     <span className="text-gray-400">Role</span>
-                    <span className="font-semibold">{experience.role}</span>
+                    <span className="font-semibold text-right">{experience.role}</span>
                   </div>
 
                   <div className="flex items-center justify-between">
@@ -318,16 +379,18 @@ export default async function ExperiencePage({ params }: Props) {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-400">Difficulty</span>
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs ${difficultyBadgeClass(
-                        experience.difficulty
-                      )}`}
-                    >
-                      {experience.difficulty}
-                    </span>
-                  </div>
+                  {experience.difficulty && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-400">Difficulty</span>
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs ${difficultyBadgeClass(
+                          experience.difficulty
+                        )}`}
+                      >
+                        {experience.difficulty}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 

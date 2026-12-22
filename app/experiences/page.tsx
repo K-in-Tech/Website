@@ -21,6 +21,8 @@ type Experience = {
   views: number;
   likes: number;
   createdAt: string;
+  sourceUrl?: string;
+  postedLabel?: string;
   author?: {
     id?: string;
     name?: string;
@@ -34,6 +36,7 @@ const outcomes: string[] = [
   "Rejected",
   "In Process",
   "No Response",
+  "Not Shared",
 ];
 
 function outcomeBadgeClass(outcome: string) {
@@ -59,7 +62,11 @@ function difficultyBadgeClass(difficulty: string) {
 }
 
 function getExcerpt(html: string, length = 150) {
-  const plainText = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const plainText = html
+    .replace(/<h[1-6][^>]*>.*?<\/h[1-6]>/g, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
   if (plainText.length <= length) return plainText;
 
@@ -152,7 +159,7 @@ export default function ExperiencesPage() {
   const totalContributors = useMemo(() => {
     return new Set(
       experiences
-        .map((experience) => experience.author?.id)
+        .map((experience) => experience.author?.id ?? experience.author?.name)
         .filter(Boolean)
     ).size;
   }, [experiences]);
@@ -328,13 +335,15 @@ export default function ExperiencesPage() {
                       {experience.outcome}
                     </span>
 
-                    <span
-                      className={`px-3 py-1 rounded-full ${difficultyBadgeClass(
-                        experience.difficulty
-                      )}`}
-                    >
-                      {experience.difficulty}
-                    </span>
+                    {experience.difficulty && (
+                      <span
+                        className={`px-3 py-1 rounded-full ${difficultyBadgeClass(
+                          experience.difficulty
+                        )}`}
+                      >
+                        {experience.difficulty}
+                      </span>
+                    )}
                   </div>
 
                   <Link href={`/experiences/${experience.slug}`}>
@@ -378,7 +387,9 @@ export default function ExperiencesPage() {
                     </span>
 
                     <span>
-                      {new Date(experience.createdAt).toLocaleDateString()}
+                      {experience.sourceUrl
+                        ? experience.postedLabel
+                        : new Date(experience.createdAt).toLocaleDateString()}
                     </span>
                   </div>
 
