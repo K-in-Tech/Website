@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props) {
   }
 
   return {
-    title: `${job.title} at ${job.company} | K in Tech`,
+    title: `${job.title} at ${job.company}`,
     description: job.description.slice(0, 160),
     openGraph: {
       title: `${job.title} at ${job.company}`,

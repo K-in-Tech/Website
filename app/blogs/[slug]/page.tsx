@@ -25,7 +25,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${blog.title} | K in Tech`,
+    title: blog.title,
     description:
       blog.excerpt ||
       blog.content.slice(0, 160),

@@ -1,18 +1,28 @@
 import Link from "next/link";
 import { ArrowRight, MessageSquareQuote } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import {
+  filterCuratedExperiences,
+  mergeByDate,
+  visibleExperiences,
+} from "@/lib/experiences";
 import Container from "@/components/layout/container";
 import SectionHeading from "@/components/home/section-heading";
 
 async function getLatestExperiences() {
+  const curated = filterCuratedExperiences({});
+
   try {
-    return await prisma.experience.findMany({
+    const posts = await prisma.experience.findMany({
+      where: visibleExperiences,
       orderBy: { createdAt: "desc" },
       take: 3,
     });
+
+    return mergeByDate(posts, curated).slice(0, 3);
   } catch (error) {
     console.error("Failed to load experiences:", error);
-    return [];
+    return curated.slice(0, 3);
   }
 }
 
@@ -57,8 +67,12 @@ export default async function ExperiencesSection() {
 
                 <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
                   <span>{experience.outcome}</span>
-                  <span>·</span>
-                  <span>{experience.difficulty}</span>
+                  {experience.difficulty && (
+                    <>
+                      <span>·</span>
+                      <span>{experience.difficulty}</span>
+                    </>
+                  )}
                 </div>
               </Link>
             ))

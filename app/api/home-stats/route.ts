@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { problems } from "@/data/problems";
+import { curatedExperienceCount, visibleExperiences } from "@/lib/experiences";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ export async function GET() {
     const [tutorials, projects, experiences, jobs] = await Promise.all([
       prisma.blog.count(),
       prisma.project.count(),
-      prisma.experience.count(),
+      prisma.experience.count({ where: visibleExperiences }),
       prisma.job.count(),
     ]);
 
@@ -18,7 +19,7 @@ export async function GET() {
       tutorials,
       codingProblems: problems.length,
       projects,
-      experiences,
+      experiences: experiences + curatedExperienceCount,
       jobs,
     };
 

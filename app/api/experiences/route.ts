@@ -2,6 +2,11 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import type { Prisma } from "@prisma/client";
+import {
+  filterCuratedExperiences,
+  mergeByDate,
+  visibleExperiences,
+} from "@/lib/experiences";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +34,7 @@ export async function GET(req: Request) {
 
     const skip = (page - 1) * limit;
 
-    const where: Prisma.ExperienceWhereInput = {};
+    const where: Prisma.ExperienceWhereInput = { ...visibleExperiences };
 
     if (company && company !== "all") {
       where.company = company;
@@ -48,12 +53,14 @@ export async function GET(req: Request) {
       ];
     }
 
-    const [experiences, total] = await Promise.all([
+    const curated = filterCuratedExperiences({ company, outcome, search });
+
+    const [posts, postCount] = await Promise.all([
       prisma.experience.findMany({
         where,
         orderBy: { createdAt: "desc" },
-        skip,
-        take: limit,
+        // Curated entries are merged in below, so read every post up to this page.
+        take: skip + limit,
         include: {
           author: {
             select: { id: true, name: true, image: true },
@@ -63,6 +70,9 @@ export async function GET(req: Request) {
 
       prisma.experience.count({ where }),
     ]);
+
+    const experiences = mergeByDate(posts, curated).slice(skip, skip + limit);
+    const total = postCount + curated.length;
 
     return NextResponse.json({
       success: true,
